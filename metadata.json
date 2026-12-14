@@ -1,0 +1,6 @@
+{
+  "name": "SIA UIN Sunan Kalijaga — iOS Login Prototype",
+  "description": "High-fidelity interactive iOS mobile prototype for SIA UIN Sunan Kalijaga featuring Liquid Glass surfaces, iOS spring choreography, and WCAG POUR accessibility.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

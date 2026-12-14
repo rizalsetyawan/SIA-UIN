@@ -1,0 +1,401 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   SIA UIN Sunan Kalijaga — Liquid Glass (lg-glass) Design Tokens & Motion
+   Spring curve: cubic-bezier(0.22, 1, 0.36, 1) (iOS-like smooth critically damped settle)
+   ========================================================================== */
+
+:root {
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-snappy: cubic-bezier(0.2, 0.9, 0.3, 1.02);
+
+  /* Light Mode Palette — WCAG AA/AAA verified over frosted glass */
+  --workspace-bg: #E5EAE7;
+  --workspace-grid: rgba(15, 82, 54, 0.045);
+  --canvas: #F3F6F4;
+  --brand-primary: #0F5236;
+  --brand-primary-dark: #0A3B27;
+  --brand-soft: rgba(15, 82, 54, 0.1);
+  --accent-gold: #78581E;
+  --accent-gold-soft: rgba(120, 88, 30, 0.12);
+  --text-primary: #101915;
+  --text-secondary: #3F4E46;
+  --text-tertiary: #5B6B62;
+  --danger: #9B1C1C;
+  --danger-bg: rgba(185, 28, 28, 0.09);
+  --danger-border: rgba(185, 28, 28, 0.28);
+
+  /* Liquid Glass (Light) */
+  --lg-surface: rgba(255, 255, 255, 0.72);
+  --lg-elevated: rgba(255, 255, 255, 0.86);
+  --lg-recessed: rgba(255, 255, 255, 0.56);
+  --lg-recessed-focus: rgba(255, 255, 255, 0.92);
+  --lg-border: rgba(255, 255, 255, 0.88);
+  --lg-border-top: rgba(255, 255, 255, 0.96);
+  --lg-hairline: rgba(16, 25, 21, 0.09);
+  --lg-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 0 rgba(16, 25, 21, 0.04);
+  --lg-shadow: 0 12px 32px -8px rgba(16, 25, 21, 0.1),
+    0 2px 8px -1px rgba(16, 25, 21, 0.05);
+  --lg-shadow-elevated: 0 24px 54px -12px rgba(16, 25, 21, 0.16),
+    0 6px 16px -2px rgba(16, 25, 21, 0.07);
+  --lg-focus-glow: 0 0 0 3px rgba(15, 82, 54, 0.18),
+    0 8px 20px -6px rgba(15, 82, 54, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --focus-ring: #0F5236;
+
+  /* Ambient Mesh Orbs */
+  --orb-emerald: rgba(15, 82, 54, 0.14);
+  --orb-gold: rgba(166, 134, 66, 0.13);
+  --orb-mint: rgba(20, 128, 84, 0.09);
+
+  /* Device Hardware Bezel */
+  --bezel-outer: #1B221E;
+  --bezel-rim: rgba(255, 255, 255, 0.18);
+  --bezel-shadow: 0 32px 72px -18px rgba(12, 22, 17, 0.34),
+    0 12px 28px -8px rgba(12, 22, 17, 0.2);
+}
+
+.dark {
+  /* Dark Mode Palette — High-contrast luminous emerald & champagne gold on obsidian glass */
+  --workspace-bg: #0B110E;
+  --workspace-grid: rgba(45, 212, 145, 0.045);
+  --canvas: #09120E;
+  --brand-primary: #34D399;
+  --brand-primary-dark: #10B981;
+  --brand-soft: rgba(52, 211, 153, 0.13);
+  --accent-gold: #E8C472;
+  --accent-gold-soft: rgba(232, 196, 114, 0.14);
+  --text-primary: #F2F7F4;
+  --text-secondary: #B9CAC1;
+  --text-tertiary: #8FA398;
+  --danger: #FCA5A5;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.34);
+
+  /* Liquid Glass (Dark) */
+  --lg-surface: rgba(19, 32, 26, 0.68);
+  --lg-elevated: rgba(23, 39, 32, 0.84);
+  --lg-recessed: rgba(10, 18, 15, 0.56);
+  --lg-recessed-focus: rgba(15, 27, 22, 0.82);
+  --lg-border: rgba(255, 255, 255, 0.16);
+  --lg-border-top: rgba(255, 255, 255, 0.28);
+  --lg-hairline: rgba(0, 0, 0, 0.45);
+  --lg-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35);
+  --lg-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.55),
+    0 2px 8px -1px rgba(0, 0, 0, 0.35);
+  --lg-shadow-elevated: 0 26px 60px -12px rgba(0, 0, 0, 0.7),
+    0 6px 18px -2px rgba(0, 0, 0, 0.45);
+  --lg-focus-glow: 0 0 0 3px rgba(52, 211, 153, 0.25),
+    0 10px 24px -8px rgba(52, 211, 153, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --focus-ring: #34D399;
+
+  /* Ambient Mesh Orbs */
+  --orb-emerald: rgba(16, 185, 129, 0.22);
+  --orb-gold: rgba(217, 173, 76, 0.14);
+  --orb-mint: rgba(15, 118, 82, 0.2);
+
+  /* Device Hardware Bezel */
+  --bezel-outer: #0E1310;
+  --bezel-rim: rgba(255, 255, 255, 0.14);
+  --bezel-shadow: 0 36px 84px -16px rgba(0, 0, 0, 0.72),
+    0 12px 32px -8px rgba(0, 0, 0, 0.5);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background-color: var(--workspace-bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.4s var(--spring), color 0.35s ease;
+  }
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Liquid Glass Surface Primitives (lg-glass)
+   GPU-composited blur + specular rim highlight + adaptive hairline
+   ========================================================================== */
+
+.lg-glass {
+  background: var(--lg-surface);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--lg-border);
+  border-top-color: var(--lg-border-top);
+  box-shadow: var(--lg-specular), var(--lg-shadow), 0 0 0 0.5px var(--lg-hairline);
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s var(--spring);
+}
+
+.lg-glass-elevated {
+  background: var(--lg-elevated);
+  backdrop-filter: blur(32px) saturate(195%);
+  -webkit-backdrop-filter: blur(32px) saturate(195%);
+  border: 1px solid var(--lg-border);
+  border-top-color: var(--lg-border-top);
+  box-shadow: var(--lg-specular), var(--lg-shadow-elevated), 0 0 0 0.5px var(--lg-hairline);
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s var(--spring);
+}
+
+.lg-glass-recessed {
+  background: var(--lg-recessed);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--lg-border);
+  box-shadow: inset 0 1px 2px rgba(16, 25, 21, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 0.28s var(--spring), background-color 0.25s ease, border-color 0.25s ease,
+    box-shadow 0.28s var(--spring);
+}
+
+.lg-glass-recessed:focus-within {
+  background: var(--lg-recessed-focus);
+  border-color: var(--brand-primary);
+  box-shadow: var(--lg-focus-glow);
+  transform: scale(1.01);
+}
+
+.lg-glass-recessed[data-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.lg-glass-recessed[data-invalid="true"]:focus-within {
+  box-shadow: 0 0 0 3px var(--danger-border), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Primary CTA Button with liquid specular sheen */
+.lg-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #156B47 0%, #0B442C 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -8px rgba(15, 82, 54, 0.45);
+  transition: transform 0.26s var(--spring), box-shadow 0.26s var(--spring), opacity 0.2s ease;
+}
+
+.dark .lg-btn-primary {
+  background: linear-gradient(180deg, #148557 0%, #0D5E3C 100%);
+  border-color: rgba(52, 211, 153, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 26px -6px rgba(16, 185, 129, 0.32);
+}
+
+.lg-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.2) 50%, transparent 72%);
+  transform: translateX(-130%);
+  transition: transform 0.65s var(--spring);
+  pointer-events: none;
+}
+
+.lg-btn-primary:hover:not(:disabled)::after {
+  transform: translateX(130%);
+}
+
+/* Tactile iOS focus-visible accessibility ring */
+.lg-focusable:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   GPU-Composited Keyframe Choreography (transform & opacity ONLY)
+   ========================================================================== */
+
+@keyframes ambientDriftOne {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, 18px, 0) scale(1.08);
+  }
+}
+
+@keyframes ambientDriftTwo {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, -22px, 0) scale(1.06);
+  }
+}
+
+@keyframes ambientDriftThree {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 24px, 0) scale(0.95);
+  }
+}
+
+.lg-orb-1 {
+  animation: ambientDriftOne 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.lg-orb-2 {
+  animation: ambientDriftTwo 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.lg-orb-3 {
+  animation: ambientDriftThree 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Entrance cascade */
+@keyframes lgCascadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.lg-enter {
+  animation: lgCascadeIn 0.56s var(--spring) both;
+  will-change: transform, opacity;
+}
+
+.lg-delay-0 {
+  animation-delay: 0ms;
+}
+.lg-delay-1 {
+  animation-delay: 60ms;
+}
+.lg-delay-2 {
+  animation-delay: 120ms;
+}
+.lg-delay-3 {
+  animation-delay: 180ms;
+}
+.lg-delay-4 {
+  animation-delay: 240ms;
+}
+.lg-delay-5 {
+  animation-delay: 300ms;
+}
+
+/* Horizontal validation micro-shake */
+@keyframes lgShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(-8px, 0, 0);
+  }
+  36% {
+    transform: translate3d(7px, 0, 0);
+  }
+  54% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  72% {
+    transform: translate3d(4px, 0, 0);
+  }
+  90% {
+    transform: translate3d(-2px, 0, 0);
+  }
+}
+
+.lg-shake {
+  animation: lgShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Native-style iOS UIActivityIndicator rotation (12 stepped ticks) */
+@keyframes iosSpinner {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ios-spinner {
+  animation: iosSpinner 0.85s steps(12, end) infinite;
+  will-change: transform;
+}
+
+/* Sheet / Dashboard transitions */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.lg-sheet-enter {
+  animation: sheetSlideUp 0.42s var(--spring) both;
+  will-change: transform, opacity;
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lg-backdrop-enter {
+  animation: backdropFadeIn 0.28s ease both;
+}
+
+/* ==========================================================================
+   Reduced Motion Support (OS preference + manual prototype toggle)
+   ========================================================================== */
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.reduce-motion .lg-glass-recessed:focus-within {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lg-glass-recessed:focus-within {
+    transform: none !important;
+  }
+}

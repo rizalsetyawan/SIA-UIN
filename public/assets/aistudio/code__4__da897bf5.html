@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Konfirmasi Auto-Fill Data Surat — SIA UIN Sunan Kalijaga</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#F3F6F4',
+            'brand-primary': '#0F5236',
+            'brand-primary-dark': '#0A3B27',
+            'accent-gold': '#78581E',
+            'text-primary': '#101915',
+            'text-secondary': '#4E5D55',
+            'text-tertiary': '#7D8B84',
+          },
+          fontFamily: {
+            'headline': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            'title': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            'body': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            'label': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          fontSize: {
+            'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #F3F6F4;
+      --brand-primary: #0F5236;
+      --accent-gold: #78581E;
+      --text-primary: #101915;
+      --text-secondary: #4E5D55;
+      --text-tertiary: #7D8B84;
+      --glass-surface: rgba(255, 255, 255, 0.72);
+      --glass-recessed: rgba(255, 255, 255, 0.50);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-hairline: rgba(16, 25, 21, 0.08);
+      --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.92), inset 1px 0 0 0 rgba(255, 255, 255, 0.55);
+      --glass-shadow: 0 10px 28px -8px rgba(16, 25, 21, 0.09), 0 2px 6px -1px rgba(16, 25, 21, 0.04);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lg-ambient-bg {
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(15, 82, 54, 0.055) 0%, transparent 45%),
+        radial-gradient(circle at 88% 92%, rgba(166, 134, 66, 0.045) 0%, transparent 42%);
+    }
+    .lg-glass {
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular), var(--glass-shadow), 0 0 0 0.5px var(--glass-hairline);
+    }
+    .lg-glass-recessed {
+      background: var(--glass-recessed);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 1px 2px rgba(16, 25, 21, 0.04), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+    }
+    .lg-glass-recessed:focus {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15, 82, 54, 0.35);
+      box-shadow: 0 0 0 3px rgba(15, 82, 54, 0.10);
+    }
+    .lg-btn-primary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #146644 0%, #0C462E 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -6px rgba(15, 82, 54, 0.35);
+      transition: transform 0.28s var(--spring);
+    }
+    .lg-btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.65s var(--spring);
+      pointer-events: none;
+    }
+    .lg-btn-primary:hover::after { transform: translateX(120%); }
+    .lg-btn-primary:active, .lg-interactive:active { transform: scale(0.972); }
+    .lg-interactive { transition: transform 0.3s var(--spring), background-color 0.22s ease; }
+    @keyframes lgEnter {
+      from { opacity: 1; transform: translateY(6px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lg-enter { animation: lgEnter 0.48s var(--spring) both; }
+    .lg-d1 { animation-delay: 40ms; }
+    .lg-d2 { animation-delay: 80ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .lg-enter { animation: none !important; }
+      .lg-btn-primary, .lg-interactive, .lg-btn-primary::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#E8ECE9] text-text-primary font-body antialiased">
+  <div class="min-h-[852px] max-w-[393px] mx-auto lg-ambient-bg flex flex-col justify-between shadow-2xl">
+
+    <!-- Top Chrome -->
+    <div class="sticky top-0 z-20 bg-[#F3F6F4]/75 backdrop-blur-xl border-b border-black/[0.06]">
+      <header class="h-11 px-5 flex items-center justify-between" aria-label="Status bar">
+        <span class="font-label text-[14px] font-semibold text-text-primary tabular-nums">09:41</span>
+        <div class="w-[100px] h-[26px] bg-text-primary rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]" aria-hidden="true"></div>
+        <div class="flex items-center gap-1.5 text-text-primary" aria-hidden="true">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="10" x2="2" y2="8"></line><line x1="6" y1="10" x2="6" y2="6"></line><line x1="10" y1="10" x2="10" y2="4"></line><line x1="14" y1="10" x2="14" y2="2"></line></svg>
+          <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5a8.5 8.5 0 0 1 12 0"></path><path d="M4.8 7.5a4.5 4.5 0 0 1 6.4 0"></path><circle cx="8" cy="10.2" r="0.9" fill="currentColor"></circle></svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1.5" width="17" height="9" rx="2.5"></rect><rect x="3" y="3.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"></rect><line x1="20" y1="4.5" x2="20" y2="7.5" stroke-linecap="round"></line></svg>
+        </div>
+      </header>
+
+      <div class="h-12 px-5 flex items-center gap-2">
+        <button type="button" onclick="window.location.href='../02-dashboard-sidebar/DashboardSidebar.html'" aria-label="Buka menu navigasi" class="w-11 h-11 -ml-2.5 rounded-2xl flex items-center justify-center text-text-primary hover:bg-black/[0.04] lg-interactive">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+        <h1 class="font-title text-title-md text-text-primary">Konfirmasi auto-fill data</h1>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-5 py-5 flex flex-col justify-between gap-5">
+      <div class="flex flex-col gap-4">
+        <!-- Student Profile Strip -->
+        <div class="lg-glass rounded-[20px] p-4 flex items-center gap-3.5 lg-enter">
+          <div class="w-14 h-14 rounded-2xl bg-[#0F5236]/10 border border-[#0F5236]/15 flex items-center justify-center text-brand-primary shrink-0" aria-label="Foto profil mahasiswa">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="3.5"></circle>
+              <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="font-title text-title-md text-text-primary">Data Terdeteksi Otomatis</div>
+            <p class="font-body text-[12px] text-text-secondary">Periksa kembali sebelum mengajukan surat</p>
+          </div>
+        </div>
+
+        <!-- Auto-Fill Form -->
+        <form class="lg-glass rounded-[22px] p-4 flex flex-col gap-3.5 lg-enter lg-d1" onsubmit="return false;">
+          <label class="flex items-center gap-3">
+            <span class="w-20 shrink-0 font-label text-label-md text-text-secondary">Nama</span>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="text" value="Nahrin" class="w-full h-10 px-3 lg-glass-recessed rounded-xl font-body text-body-md text-text-primary focus:outline-none focus:ring-0">
+              <span class="font-label text-label-md text-accent-gold font-bold shrink-0">*</span>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3">
+            <span class="w-20 shrink-0 font-label text-label-md text-text-secondary">TTL</span>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="text" placeholder="Yogyakarta, 14 Mei 2006" class="w-full h-10 px-3 lg-glass-recessed rounded-xl font-body text-body-md text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-0">
+              <span class="font-label text-label-md text-accent-gold font-bold shrink-0">*</span>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3">
+            <span class="w-20 shrink-0 font-label text-label-md text-text-secondary">Domisili</span>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="text" value="Nologaten" class="w-full h-10 px-3 lg-glass-recessed rounded-xl font-body text-body-md text-text-primary focus:outline-none focus:ring-0">
+              <span class="font-label text-label-md text-accent-gold font-bold shrink-0">*</span>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3">
+            <span class="w-20 shrink-0 font-label text-label-md text-text-secondary">NIM</span>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="text" value="26106050100" class="w-full h-10 px-3 lg-glass-recessed rounded-xl font-body text-body-md text-text-primary tabular-nums focus:outline-none focus:ring-0">
+              <span class="font-label text-label-md text-accent-gold font-bold shrink-0">*</span>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3">
+            <span class="w-20 shrink-0 font-label text-label-md text-text-secondary">Prodi</span>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="text" value="Teknik Informatika" class="w-full h-10 px-3 lg-glass-recessed rounded-xl font-body text-body-md text-text-primary focus:outline-none focus:ring-0">
+              <span class="font-label text-label-md text-accent-gold font-bold shrink-0">*</span>
+            </div>
+          </label>
+        </form>
+      </div>
+
+      <!-- Footer Action with Inline Validation Helper -->
+      <div class="flex flex-col gap-2.5 lg-enter lg-d2">
+        <p class="font-label text-label-sm text-accent-gold font-medium px-1">
+          * masih ada data yang belum diisi
+        </p>
+        <button type="button" onclick="window.location.href='../05-popup-selesai/PopupSelesai.html'" class="w-full h-12 px-4 lg-btn-primary rounded-2xl font-label text-label-lg flex items-center justify-center">
+          <span>Konfirmasi</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- iOS Home Indicator -->
+    <footer class="py-2.5 flex justify-center shrink-0" aria-hidden="true">
+      <div class="w-[134px] h-[5px] bg-text-primary/85 rounded-full"></div>
+    </footer>
+
+  </div>
+</body>
+</html>

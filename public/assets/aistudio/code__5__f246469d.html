@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5. Pop-up Selesai — SIA UIN Sunan Kalijaga</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#F3F6F4',
+            'brand-primary': '#0F5236',
+            'brand-primary-dark': '#0A3B27',
+            'accent-gold': '#78581E',
+            'text-primary': '#101915',
+            'text-secondary': '#4E5D55',
+            'text-tertiary': '#7D8B84',
+          },
+          fontFamily: {
+            'headline': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            'title': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            'body': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            'label': ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          fontSize: {
+            'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #F3F6F4;
+      --brand-primary: #0F5236;
+      --accent-gold: #78581E;
+      --text-primary: #101915;
+      --text-secondary: #4E5D55;
+      --glass-elevated: rgba(255, 255, 255, 0.88);
+      --glass-hairline: rgba(16, 25, 21, 0.08);
+      --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.94), inset 1px 0 0 0 rgba(255, 255, 255, 0.55);
+      --glass-shadow-elevated: 0 24px 56px -12px rgba(16, 25, 21, 0.22), 0 6px 16px -4px rgba(16, 25, 21, 0.08);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lg-ambient-bg {
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(15, 82, 54, 0.055) 0%, transparent 45%),
+        radial-gradient(circle at 88% 92%, rgba(166, 134, 66, 0.045) 0%, transparent 42%);
+    }
+    .lg-glass-modal {
+      background: var(--glass-elevated);
+      backdrop-filter: blur(36px) saturate(200%);
+      -webkit-backdrop-filter: blur(36px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: var(--glass-specular), var(--glass-shadow-elevated), 0 0 0 0.5px var(--glass-hairline);
+    }
+    .lg-glass-btn {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(16, 25, 21, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.28s var(--spring), background-color 0.2s ease;
+    }
+    .lg-glass-btn:hover { background: rgba(255, 255, 255, 0.92); }
+    .lg-btn-primary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #146644 0%, #0C462E 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -6px rgba(15, 82, 54, 0.35);
+      transition: transform 0.28s var(--spring);
+    }
+    .lg-btn-primary:active, .lg-glass-btn:active { transform: scale(0.972); }
+    @keyframes modalPop {
+      from { opacity: 1; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .lg-modal-enter { animation: modalPop 0.45s var(--spring) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .lg-modal-enter { animation: none !important; }
+      .lg-btn-primary, .lg-glass-btn { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#E8ECE9] text-text-primary font-body antialiased">
+  <div class="min-h-[852px] max-w-[393px] mx-auto lg-ambient-bg flex flex-col justify-between relative overflow-hidden shadow-2xl">
+
+    <!-- iOS Status Bar -->
+    <header class="h-11 px-5 flex items-center justify-between relative z-20" aria-label="Status bar">
+      <span class="font-label text-[14px] font-semibold text-text-primary tabular-nums">09:41</span>
+      <div class="w-[100px] h-[26px] bg-text-primary rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]" aria-hidden="true"></div>
+      <div class="flex items-center gap-1.5 text-text-primary" aria-hidden="true">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="10" x2="2" y2="8"></line><line x1="6" y1="10" x2="6" y2="6"></line><line x1="10" y1="10" x2="10" y2="4"></line><line x1="14" y1="10" x2="14" y2="2"></line></svg>
+        <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5a8.5 8.5 0 0 1 12 0"></path><path d="M4.8 7.5a4.5 4.5 0 0 1 6.4 0"></path><circle cx="8" cy="10.2" r="0.9" fill="currentColor"></circle></svg>
+        <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1.5" width="17" height="9" rx="2.5"></rect><rect x="3" y="3.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"></rect><line x1="20" y1="4.5" x2="20" y2="7.5" stroke-linecap="round"></line></svg>
+      </div>
+    </header>
+
+    <!-- Underlying Obscured Form Layer -->
+    <div class="flex-1 flex flex-col relative">
+      <div class="h-12 px-5 flex items-center border-b border-black/[0.06] opacity-50" aria-hidden="true">
+        <div class="w-8 h-8 rounded-xl bg-black/5"></div>
+      </div>
+
+      <div class="px-5 py-6 flex flex-col gap-4 opacity-45 blur-[1px]" aria-hidden="true">
+        <div class="h-16 w-full rounded-[20px] bg-white/70 border border-white"></div>
+        <div class="h-56 w-full rounded-[22px] bg-white/70 border border-white"></div>
+      </div>
+
+      <!-- Frosted Dimmed Backdrop + Centered Liquid Glass Modal -->
+      <main class="absolute inset-0 bg-[#101915]/25 backdrop-blur-md px-5 flex items-center justify-center z-10">
+        <div role="dialog" aria-modal="true" aria-labelledby="surat-success-title" class="w-full lg-glass-modal rounded-[28px] p-6 flex flex-col items-center text-center gap-4 lg-modal-enter">
+          <div class="w-16 h-16 rounded-full bg-[#E7F3EC] border border-[#0F5236]/20 flex items-center justify-center text-brand-primary shadow-sm">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <h1 id="surat-success-title" class="font-headline text-headline-md text-text-primary text-balance">
+              Surat telah berhasil diajukan
+            </h1>
+            <p class="font-body text-body-md text-text-secondary">
+              No. Ref: <span class="font-semibold text-text-primary tabular-nums">SIA-2026-0841</span>
+            </p>
+            <p class="font-label text-label-sm text-accent-gold font-medium">
+              Estimasi verifikasi TU: 1–2 hari kerja
+            </p>
+          </div>
+
+          <!-- Stacked Action Buttons -->
+          <div class="w-full flex flex-col gap-2.5 pt-2">
+            <button type="button" onclick="window.location.href='../06-live-tracker-proses/LiveTrackerProses.html'" class="w-full h-12 px-4 lg-btn-primary rounded-2xl font-label text-label-lg flex items-center justify-center">
+              <span>Live track</span>
+            </button>
+            <button type="button" onclick="window.location.href='../02-dashboard-sidebar/DashboardSidebar.html'" class="w-full h-12 px-4 lg-glass-btn rounded-2xl font-label text-label-lg text-text-primary flex items-center justify-center">
+              <span>Kembali ke menu</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- iOS Home Indicator -->
+    <footer class="py-2.5 flex justify-center shrink-0 relative z-20" aria-hidden="true">
+      <div class="w-[134px] h-[5px] bg-text-primary/85 rounded-full"></div>
+    </footer>
+
+  </div>
+</body>
+</html>
