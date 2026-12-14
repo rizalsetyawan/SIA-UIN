@@ -34,6 +34,7 @@ import { TactileButton } from './TactileButton';
 interface DashboardPreviewProps {
   student: AuthenticatedStudent;
   reduceMotion: boolean;
+  isFullScreen?: boolean;
   onLogout: () => void;
 }
 
@@ -117,7 +118,12 @@ const INITIAL_TRACKER_ITEMS: TrackerItem[] = [
   },
 ];
 
-export function DashboardPreview({ student, reduceMotion, onLogout }: DashboardPreviewProps) {
+export function DashboardPreview({
+  student,
+  reduceMotion,
+  isFullScreen = false,
+  onLogout,
+}: DashboardPreviewProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [route, setRoute] = useState<SiaRoute>('dashboard');
   const [adminSubRoute, setAdminSubRoute] = useState<AdminServiceType>('menu');
@@ -249,7 +255,12 @@ export function DashboardPreview({ student, reduceMotion, onLogout }: DashboardP
   return (
     <div className="flex-1 flex flex-col justify-between min-h-0 relative z-10 lg-sheet-enter">
       {/* Liquid Glass Top Navigation Bar */}
-      <div className="px-4 py-2.5 border-b border-[var(--lg-hairline)] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-3 sm:px-4 py-2 sm:py-2.5 border-b border-[var(--lg-hairline)] shrink-0">
+        <div
+          className={`w-full flex items-center justify-between gap-2 ${
+            isFullScreen ? 'max-w-[560px] mx-auto' : ''
+          }`}
+        >
         <div className="flex items-center gap-0.5 shrink-0">
           {route !== 'dashboard' && (
             <TactileButton
@@ -320,11 +331,13 @@ export function DashboardPreview({ student, reduceMotion, onLogout }: DashboardP
             </TactileButton>
           ) : null}
         </div>
+        </div>
       </div>
 
       {/* Active Route View */}
       {route === 'dashboard' && (
-        <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
+        <main className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4">
+          <div className="w-full max-w-[560px] mx-auto flex flex-col gap-3.5 sm:gap-4">
           {/* Student Identity Card — clean unboxed metadata (zero-pill discipline) */}
           <section
             className="lg-glass-elevated rounded-[22px] p-4 flex items-center gap-3.5 lg-enter lg-delay-0"
@@ -438,6 +451,7 @@ export function DashboardPreview({ student, reduceMotion, onLogout }: DashboardP
               })}
             </div>
           </section>
+          </div>
         </main>
       )}
 
@@ -522,23 +536,25 @@ export function DashboardPreview({ student, reduceMotion, onLogout }: DashboardP
       )}
 
       {/* Bottom Replay Action (on Dashboard) + Home Indicator */}
-      <footer className="px-5 pt-2 pb-[max(0.85rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2.5 shrink-0">
+      <footer className="px-4 sm:px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2.5 shrink-0">
         {route === 'dashboard' && (
           <TactileButton
             type="button"
             reduceMotion={reduceMotion}
             onClick={onLogout}
-            className="w-full min-h-[46px] px-4 lg-glass-elevated rounded-2xl text-[13.5px] font-bold text-[var(--text-primary)] flex items-center justify-center gap-2 hover:text-[var(--brand-primary)]"
+            className="w-full max-w-[560px] min-h-[46px] px-4 lg-glass-elevated rounded-2xl text-[13.5px] font-bold text-[var(--text-primary)] flex items-center justify-center gap-2 hover:text-[var(--brand-primary)]"
           >
             <LogOut className="w-4 h-4" aria-hidden="true" />
             <span>Keluar / Kembali ke Login</span>
           </TactileButton>
         )}
 
-        <div
-          className="w-[134px] h-[5px] rounded-full bg-[var(--text-primary)]/80"
-          aria-hidden="true"
-        />
+        {!isFullScreen && (
+          <div
+            className="hidden sm:block w-[134px] h-[5px] rounded-full bg-[var(--text-primary)]/80"
+            aria-hidden="true"
+          />
+        )}
       </footer>
 
       {/* Liquid Glass Left Navigation Sidebar Drawer */}
@@ -559,7 +575,7 @@ export function DashboardPreview({ student, reduceMotion, onLogout }: DashboardP
           className="absolute inset-0 bg-black/30 backdrop-blur-[3px]"
         />
 
-        {/* Sliding Liquid Glass Drawer (78% width) */}
+        {/* Sliding Liquid Glass Drawer */}
         <aside
           aria-label="Menu navigasi sidebar SIA"
           style={{
@@ -568,7 +584,7 @@ export function DashboardPreview({ student, reduceMotion, onLogout }: DashboardP
               ? 'none'
               : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
           }}
-          className="relative z-10 w-[78%] h-full lg-glass-elevated border-r border-[var(--lg-border)] px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col justify-between"
+          className="relative z-10 w-[82%] max-w-[320px] h-full overflow-y-auto lg-glass-elevated border-r border-[var(--lg-border)] px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col justify-between"
         >
           <div className="flex flex-col gap-4 min-w-0">
             {/* Profile Identity Header + Close Button */}

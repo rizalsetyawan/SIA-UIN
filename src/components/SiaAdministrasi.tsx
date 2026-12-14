@@ -70,12 +70,12 @@ export function AdministrasiScreen({
     if (!submittedModal) return null;
     return (
       <div
-        className="absolute inset-0 z-30 bg-black/35 backdrop-blur-md px-5 flex items-center justify-center lg-backdrop-enter"
+        className="absolute inset-0 z-30 bg-black/35 backdrop-blur-md px-4 sm:px-5 py-4 overflow-y-auto flex items-center justify-center lg-backdrop-enter"
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-success-title"
       >
-        <div className="w-full lg-glass-elevated rounded-[28px] p-6 flex flex-col items-center text-center gap-4 lg-sheet-enter">
+        <div className="w-full max-w-[380px] lg-glass-elevated rounded-[28px] p-5 sm:p-6 flex flex-col items-center text-center gap-4 lg-sheet-enter">
           <div className="w-16 h-16 rounded-full bg-[var(--brand-soft)] border border-[var(--brand-primary)]/25 flex items-center justify-center text-[var(--brand-primary)]">
             <Check className="w-8 h-8 stroke-[2.5]" aria-hidden="true" />
           </div>
@@ -141,7 +141,7 @@ export function AdministrasiScreen({
     };
 
     return (
-      <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4 relative">
+      <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
         <div className={`flex flex-col gap-3.5 ${isShaking ? 'lg-shake' : ''}`}>
           {/* Student & Eligibility Card */}
           <section
@@ -149,20 +149,20 @@ export function AdministrasiScreen({
             aria-label="Identitas dan kelayakan akademik"
           >
             <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
-              <span className="text-[var(--text-secondary)]">Nama</span>
-              <span className="font-bold text-[var(--text-primary)]">{student.name}</span>
+              <span className="text-[var(--text-secondary)] shrink-0">Nama</span>
+              <span className="font-bold text-[var(--text-primary)] text-right min-w-0 break-words">{student.name}</span>
             </div>
             <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
-              <span className="text-[var(--text-secondary)]">NIM</span>
-              <span className="font-bold text-[var(--text-primary)] font-mono-num">{student.nim}</span>
+              <span className="text-[var(--text-secondary)] shrink-0">NIM</span>
+              <span className="font-bold text-[var(--text-primary)] font-mono-num text-right min-w-0">{student.nim}</span>
             </div>
             <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
-              <span className="text-[var(--text-secondary)]">Program Studi</span>
-              <span className="font-bold text-[var(--text-primary)]">{student.programStudi}</span>
+              <span className="text-[var(--text-secondary)] shrink-0">Program Studi</span>
+              <span className="font-bold text-[var(--text-primary)] text-right min-w-0 break-words">{student.programStudi}</span>
             </div>
             <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
-              <span className="text-[var(--text-secondary)]">Status Akademik Saat Ini</span>
-              <span className="font-bold text-[var(--brand-primary)]">Mahasiswa Aktif</span>
+              <span className="text-[var(--text-secondary)] shrink-0">Status Akademik Saat Ini</span>
+              <span className="font-bold text-[var(--brand-primary)] text-right shrink-0">Mahasiswa Aktif</span>
             </div>
           </section>
 
@@ -286,23 +286,23 @@ export function AdministrasiScreen({
     };
 
     return (
-      <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4 relative">
+      <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
         <div className={`flex flex-col gap-3.5 ${isShaking ? 'lg-shake' : ''}`}>
           <section
             className="lg-glass rounded-[20px] px-4 divide-y divide-[var(--lg-hairline)] lg-enter lg-delay-0"
             aria-label="Identitas mahasiswa"
           >
-            <div className="py-2.5 flex items-center justify-between text-[13px]">
-              <span className="text-[var(--text-secondary)]">Nama</span>
-              <span className="font-bold text-[var(--text-primary)]">{student.name}</span>
+            <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-[var(--text-secondary)] shrink-0">Nama</span>
+              <span className="font-bold text-[var(--text-primary)] text-right min-w-0 break-words">{student.name}</span>
             </div>
-            <div className="py-2.5 flex items-center justify-between text-[13px]">
-              <span className="text-[var(--text-secondary)]">NIM</span>
-              <span className="font-bold text-[var(--text-primary)] font-mono-num">{student.nim}</span>
+            <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-[var(--text-secondary)] shrink-0">NIM</span>
+              <span className="font-bold text-[var(--text-primary)] font-mono-num text-right min-w-0">{student.nim}</span>
             </div>
-            <div className="py-2.5 flex items-center justify-between text-[13px]">
-              <span className="text-[var(--text-secondary)]">Prodi</span>
-              <span className="font-bold text-[var(--text-primary)]">{student.programStudi}</span>
+            <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-[var(--text-secondary)] shrink-0">Prodi</span>
+              <span className="font-bold text-[var(--text-primary)] text-right min-w-0 break-words">{student.programStudi}</span>
             </div>
           </section>
 
@@ -429,23 +429,23 @@ export function AdministrasiScreen({
     };
 
     return (
-      <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4 relative">
+      <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
         <div className={`flex flex-col gap-3.5 ${isShaking ? 'lg-shake' : ''}`}>
           <section
             className="lg-glass rounded-[20px] px-4 divide-y divide-[var(--lg-hairline)] lg-enter lg-delay-0"
             aria-label="Ringkasan data mahasiswa dan UKT"
           >
-            <div className="py-2.5 flex items-center justify-between text-[13px]">
-              <span className="text-[var(--text-secondary)]">Nama</span>
-              <span className="font-bold text-[var(--text-primary)]">{student.name}</span>
+            <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-[var(--text-secondary)] shrink-0">Nama</span>
+              <span className="font-bold text-[var(--text-primary)] text-right min-w-0 break-words">{student.name}</span>
             </div>
-            <div className="py-2.5 flex items-center justify-between text-[13px]">
-              <span className="text-[var(--text-secondary)]">NIM</span>
-              <span className="font-bold text-[var(--text-primary)] font-mono-num">{student.nim}</span>
+            <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-[var(--text-secondary)] shrink-0">NIM</span>
+              <span className="font-bold text-[var(--text-primary)] font-mono-num text-right min-w-0">{student.nim}</span>
             </div>
-            <div className="py-2.5 flex items-center justify-between text-[13px]">
-              <span className="text-[var(--text-secondary)]">Golongan UKT Saat Ini</span>
-              <span className="font-bold text-[var(--brand-primary)]">UKT Golongan IV</span>
+            <div className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-[var(--text-secondary)] shrink-0">Golongan UKT Saat Ini</span>
+              <span className="font-bold text-[var(--brand-primary)] text-right shrink-0">UKT Golongan IV</span>
             </div>
           </section>
 
@@ -581,7 +581,7 @@ export function AdministrasiScreen({
   ];
 
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3.5">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col gap-3.5">
       <p className="text-[13.5px] text-[var(--text-secondary)] lg-enter lg-delay-0">
         Pilih layanan administrasi akademik yang ingin diajukan
       </p>

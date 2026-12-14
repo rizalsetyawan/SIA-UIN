@@ -16,13 +16,13 @@ export function NotificationLockscreenView({
   onOpenCompletedTracker: () => void;
 }) {
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-6 flex flex-col items-center gap-10 relative">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-6 flex flex-col items-center gap-8 sm:gap-10 relative">
       {/* Large Bold Centered iOS Lock-Screen Clock */}
       <div className="pt-4 flex flex-col items-center justify-center text-center lg-enter lg-delay-0" aria-label="Jam 15:51">
         <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
           Sabtu, 12 Desember
         </span>
-        <div className="text-[72px] leading-none font-extrabold tracking-[-0.04em] text-[var(--text-primary)] font-mono-num mt-1">
+        <div className="text-[64px] sm:text-[72px] leading-none font-extrabold tracking-[-0.04em] text-[var(--text-primary)] font-mono-num mt-1">
           15:51
         </div>
       </div>
@@ -75,10 +75,10 @@ export function SuratBerQrScreen({
   const [saved, setSaved] = useState(false);
 
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
       {/* Crisp White A4 Official Letter Sheet (high-contrast paper document) */}
       <article
-        className="flex-1 bg-white text-[#101915] border border-[#DCE3DF] rounded-[16px] p-4 shadow-[0_14px_34px_-12px_rgba(16,25,21,0.14)] flex flex-col justify-between gap-4 lg-enter lg-delay-0"
+        className="shrink-0 sm:flex-1 bg-white text-[#101915] border border-[#DCE3DF] rounded-[16px] p-4 shadow-[0_14px_34px_-12px_rgba(16,25,21,0.14)] flex flex-col justify-between gap-4 lg-enter lg-delay-0"
         aria-label={`Pratinjau ${letterTitle}`}
       >
         <div className="flex flex-col gap-3.5">
@@ -200,9 +200,9 @@ export function PratinjauTranskripScreen({
   const [saved, setSaved] = useState(false);
 
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
       <article
-        className="flex-1 bg-white text-[#101915] border border-[#DCE3DF] rounded-[16px] p-4 shadow-[0_14px_34px_-12px_rgba(16,25,21,0.14)] flex flex-col justify-between gap-4 lg-enter lg-delay-0"
+        className="shrink-0 sm:flex-1 bg-white text-[#101915] border border-[#DCE3DF] rounded-[16px] p-4 shadow-[0_14px_34px_-12px_rgba(16,25,21,0.14)] flex flex-col justify-between gap-4 lg-enter lg-delay-0"
         aria-label="Pratinjau Transkrip Nilai Sementara"
       >
         <div className="flex flex-col gap-3.5">

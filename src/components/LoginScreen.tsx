@@ -27,10 +27,15 @@ export interface AuthenticatedStudent {
 
 interface LoginScreenProps {
   reduceMotion: boolean;
+  isFullScreen?: boolean;
   onLoginSuccess: (student: AuthenticatedStudent) => void;
 }
 
-export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) {
+export function LoginScreen({
+  reduceMotion,
+  isFullScreen = false,
+  onLoginSuccess,
+}: LoginScreenProps) {
   const [nim, setNim] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -193,62 +198,67 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between px-5 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] relative z-10 min-h-0">
-      {/* Main Vertical Stack */}
-      <main className="flex-1 overflow-y-auto flex flex-col justify-center py-2">
-        {/* Campus & SIA Header Mark */}
-        <div className="flex flex-col items-center text-center mb-5 gap-3">
-          <div
-            className="w-[74px] h-[74px] rounded-[22px] lg-glass p-2.5 flex items-center justify-center relative lg-enter lg-delay-0"
-            aria-hidden="true"
-          >
-            <UinSunanKalijagaEmblem className="w-12 h-12" />
-          </div>
-
-          <div className="flex flex-col items-center gap-1 lg-enter lg-delay-1">
-            <span className="text-[11px] uppercase tracking-[0.12em] font-bold text-[var(--brand-primary)]">
-              UIN Sunan Kalijaga
-            </span>
-            <h1 className="text-[24px] leading-[1.2] tracking-[-0.025em] font-extrabold text-[var(--text-primary)] text-balance max-w-[270px]">
-              Sistem Informasi Akademik
-            </h1>
-            <p className="text-[13px] font-medium text-[var(--text-secondary)]">
-              Fakultas Sains dan Teknologi
-            </p>
-          </div>
-        </div>
-
-        {/* Liquid Glass Login Card with subtle 3D specular tilt */}
-        <form
-          ref={cardRef}
-          onSubmit={handleSubmit}
-          onPointerMove={handleCardPointerMove}
-          onPointerLeave={handleCardPointerLeave}
-          noValidate
-          style={{
-            transform: reduceMotion
-              ? undefined
-              : `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-            transition: tilt.active
-              ? 'transform 0.12s ease-out'
-              : 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-          className={`lg-glass rounded-[26px] p-5 relative overflow-hidden lg-enter lg-delay-2 ${
-            isShaking ? 'lg-shake' : ''
+    <div className="flex-1 flex flex-col justify-between px-4 sm:px-5 pt-1 pb-[max(0.55rem,env(safe-area-inset-bottom))] relative z-10 min-h-0">
+      {/* Main Vertical Stack (fits cleanly on mobile without scrolling; my-auto centers on taller screens) */}
+      <main className="flex-1 min-h-0 overflow-y-auto flex flex-col py-1 sm:py-2">
+        <div
+          className={`my-auto w-full flex flex-col ${
+            isFullScreen ? 'max-w-[440px] mx-auto' : ''
           }`}
-          aria-label="Formulir masuk SIA UIN Sunan Kalijaga"
         >
-          {/* Specular pointer-reactive sheen overlay */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[26px] transition-opacity duration-300"
-            style={{
-              opacity: tilt.active && !reduceMotion ? 1 : 0,
-              background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 255, 255, 0.22), transparent 65%)`,
-            }}
-          />
+          {/* Campus & SIA Header Mark */}
+          <div className="flex flex-col items-center text-center mb-2.5 sm:mb-4 gap-1.5 sm:gap-2.5">
+            <div
+              className="w-[62px] h-[62px] sm:w-[78px] sm:h-[78px] rounded-[18px] sm:rounded-[22px] lg-glass bg-white/90 dark:bg-white/95 p-1.5 sm:p-2 flex items-center justify-center relative lg-enter lg-delay-0"
+              aria-hidden="true"
+            >
+              <UinSunanKalijagaEmblem className="w-full h-full" />
+            </div>
 
-          <div className="relative z-10 flex flex-col gap-3.5">
+            <div className="flex flex-col items-center gap-0.5 lg-enter lg-delay-1">
+              <span className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] font-bold text-[var(--brand-primary)]">
+                UIN Sunan Kalijaga
+              </span>
+              <h1 className="text-[20px] sm:text-[24px] leading-[1.18] tracking-[-0.025em] font-extrabold text-[var(--text-primary)] text-balance max-w-[270px]">
+                Sistem Informasi Akademik
+              </h1>
+              <p className="text-[12px] sm:text-[13px] font-medium text-[var(--text-secondary)]">
+                Fakultas Sains dan Teknologi
+              </p>
+            </div>
+          </div>
+
+          {/* Liquid Glass Login Card with subtle 3D specular tilt */}
+          <form
+            ref={cardRef}
+            onSubmit={handleSubmit}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
+            noValidate
+            style={{
+              transform: reduceMotion
+                ? undefined
+                : `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+              transition: tilt.active
+                ? 'transform 0.12s ease-out'
+                : 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className={`lg-glass rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 relative overflow-hidden lg-enter lg-delay-2 ${
+              isShaking ? 'lg-shake' : ''
+            }`}
+            aria-label="Formulir masuk SIA UIN Sunan Kalijaga"
+          >
+            {/* Specular pointer-reactive sheen overlay */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-[22px] sm:rounded-[26px] transition-opacity duration-300"
+              style={{
+                opacity: tilt.active && !reduceMotion ? 1 : 0,
+                background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 255, 255, 0.22), transparent 65%)`,
+              }}
+            />
+
+            <div className="relative z-10 flex flex-col gap-2.5 sm:gap-3.5">
             {/* NIM Field */}
             <div className="flex flex-col gap-1.5 lg-enter lg-delay-3">
               <div className="flex items-center justify-between px-0.5">
@@ -270,7 +280,7 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
               </div>
 
               <div
-                className="min-h-[48px] px-3.5 lg-glass-recessed rounded-2xl flex items-center gap-3"
+                className="min-h-[44px] sm:min-h-[48px] px-3.5 lg-glass-recessed rounded-2xl flex items-center gap-3"
                 data-invalid={nimError}
               >
                 <User
@@ -296,22 +306,22 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
                     if (nimError) setNimError(false);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[15px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] font-mono-num focus:outline-none focus:ring-0"
+                  className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[16px] sm:text-[15px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] font-mono-num focus:outline-none focus:ring-0"
                 />
               </div>
             </div>
 
             {/* Kata Sandi Field */}
-            <div className="flex flex-col gap-1.5 lg-enter lg-delay-4">
+            <div className="flex flex-col gap-1 lg-enter lg-delay-4">
               <label
                 htmlFor="password-input"
-                className="text-[13px] font-semibold text-[var(--text-primary)] px-0.5"
+                className="text-[12.5px] sm:text-[13px] font-semibold text-[var(--text-primary)] px-0.5"
               >
                 Kata Sandi
               </label>
 
               <div
-                className="min-h-[48px] pl-3.5 pr-1.5 lg-glass-recessed rounded-2xl flex items-center gap-2.5"
+                className="min-h-[44px] sm:min-h-[48px] pl-3.5 pr-1.5 lg-glass-recessed rounded-2xl flex items-center gap-2.5"
                 data-invalid={passwordError}
               >
                 <Lock
@@ -336,7 +346,7 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
                     if (passwordError) setPasswordError(false);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[15px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-0"
+                  className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[16px] sm:text-[15px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-0"
                 />
 
                 {/* Password Visibility Toggle (44x44px Apple HIG target) */}
@@ -369,12 +379,12 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
             </div>
 
             {/* Secondary Action Links (>= 44px touch target height) */}
-            <div className="flex items-center justify-between lg-enter lg-delay-5">
+            <div className="flex items-center justify-between -my-1 lg-enter lg-delay-5">
               <TactileButton
                 type="button"
                 reduceMotion={reduceMotion}
                 onClick={() => setActiveSheet('help')}
-                className="min-h-[44px] px-2 -ml-2 rounded-xl inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="min-h-[44px] px-2 -ml-2 rounded-xl inline-flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <HelpCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Bantuan</span>
@@ -384,7 +394,7 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
                 type="button"
                 reduceMotion={reduceMotion}
                 onClick={openForgotSheet}
-                className="min-h-[44px] px-2 -mr-2 rounded-xl inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--brand-primary)] hover:underline"
+                className="min-h-[44px] px-2 -mr-2 rounded-xl inline-flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-semibold text-[var(--brand-primary)] hover:underline"
               >
                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Lupa Kata Sandi?</span>
@@ -396,7 +406,7 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
               id="login-feedback"
               role={errorMessage ? 'alert' : undefined}
               aria-live="polite"
-              className={`min-h-[38px] px-3 py-2 rounded-xl flex items-center gap-2 text-[12.5px] leading-snug font-medium transition-colors duration-200 ${
+              className={`min-h-[28px] sm:min-h-[34px] px-3 py-1 sm:py-1.5 rounded-xl flex items-center gap-2 text-[12px] sm:text-[12.5px] leading-snug font-medium transition-colors duration-200 ${
                 errorMessage
                   ? 'bg-[var(--danger-bg)] border border-[var(--danger-border)] text-[var(--danger)]'
                   : 'bg-transparent border border-transparent text-[var(--text-secondary)] px-0.5'
@@ -418,7 +428,7 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
               reduceMotion={reduceMotion}
               disabled={isSubmitting}
               aria-busy={isSubmitting}
-              className="w-full min-h-[50px] px-5 lg-btn-primary rounded-2xl text-[15px] font-bold flex items-center justify-center gap-2.5 lg-enter lg-delay-5"
+              className="w-full min-h-[46px] sm:min-h-[50px] px-5 lg-btn-primary rounded-2xl text-[15px] font-bold flex items-center justify-center gap-2.5 lg-enter lg-delay-5"
             >
               {isSubmitting ? (
                 <>
@@ -431,17 +441,20 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
             </TactileButton>
           </div>
         </form>
+        </div>
       </main>
 
       {/* Subtle Institutional Footer & Home Indicator */}
-      <footer className="pt-2 flex flex-col items-center gap-2.5 shrink-0">
+      <footer className="pt-1.5 sm:pt-2 flex flex-col items-center gap-2 shrink-0">
         <p className="text-[11.5px] font-medium text-[var(--text-tertiary)] text-center">
           Portal Akademik Terpadu · UIN Sunan Kalijaga Yogyakarta
         </p>
-        <div
-          className="w-[134px] h-[5px] rounded-full bg-[var(--text-primary)]/80"
-          aria-hidden="true"
-        />
+        {!isFullScreen && (
+          <div
+            className="hidden sm:block w-[134px] h-[5px] rounded-full bg-[var(--text-primary)]/80"
+            aria-hidden="true"
+          />
+        )}
       </footer>
 
       {/* Liquid Glass Bottom Sheet: Lupa Kata Sandi */}
@@ -456,9 +469,9 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
           aria-labelledby="forgot-sheet-title"
         >
           <div
-            className={`lg-glass-elevated rounded-t-[30px] px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col gap-4 lg-sheet-enter ${
-              isRecoveryShaking ? 'lg-shake' : ''
-            }`}
+            className={`lg-glass-elevated rounded-t-[30px] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[88dvh] overflow-y-auto flex flex-col gap-4 lg-sheet-enter ${
+              isFullScreen ? 'w-full max-w-[480px] mx-auto' : ''
+            } ${isRecoveryShaking ? 'lg-shake' : ''}`}
           >
             <div className="w-10 h-1 rounded-full bg-[var(--text-tertiary)]/40 mx-auto" aria-hidden="true" />
 
@@ -507,7 +520,7 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
                       if (recoveryError) setRecoveryError(null);
                       if (recoverySent) setRecoverySent(false);
                     }}
-                    className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[14px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-0"
+                    className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[16px] sm:text-[14px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-0"
                   />
                 </div>
               </div>
@@ -557,7 +570,11 @@ export function LoginScreen({ reduceMotion, onLoginSuccess }: LoginScreenProps) 
           aria-modal="true"
           aria-labelledby="help-sheet-title"
         >
-          <div className="lg-glass-elevated rounded-t-[30px] px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col gap-4 lg-sheet-enter">
+          <div
+            className={`lg-glass-elevated rounded-t-[30px] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[88dvh] overflow-y-auto flex flex-col gap-4 lg-sheet-enter ${
+              isFullScreen ? 'w-full max-w-[480px] mx-auto' : ''
+            }`}
+          >
             <div className="w-10 h-1 rounded-full bg-[var(--text-tertiary)]/40 mx-auto" aria-hidden="true" />
 
             <div className="flex items-center justify-between gap-3">

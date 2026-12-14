@@ -6,76 +6,13 @@ import React from 'react';
  */
 export function UinSunanKalijagaEmblem({ className = 'w-12 h-12' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      role="img"
-      aria-label="Lambang SIA UIN Sunan Kalijaga"
-    >
-      <defs>
-        <linearGradient id="uinEmeraldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1B8A5B" />
-          <stop offset="100%" stopColor="#0A452C" />
-        </linearGradient>
-        <linearGradient id="uinGoldGrad" x1="18" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#E6C374" />
-          <stop offset="100%" stopColor="#9A7228" />
-        </linearGradient>
-      </defs>
-
-      {/* Outer Octagonal Geometric Frame (Rub el Hizb inspired) */}
-      <rect
-        x="14"
-        y="14"
-        width="36"
-        height="36"
-        rx="6"
-        stroke="url(#uinEmeraldGrad)"
-        strokeWidth="2.4"
-        fill="url(#uinEmeraldGrad)"
-        fillOpacity="0.1"
-      />
-      <rect
-        x="14"
-        y="14"
-        width="36"
-        height="36"
-        rx="6"
-        transform="rotate(45 32 32)"
-        stroke="url(#uinGoldGrad)"
-        strokeWidth="2.1"
-      />
-
-      {/* Inner Emblem Core */}
-      <circle
-        cx="32"
-        cy="32"
-        r="14.5"
-        fill="url(#uinEmeraldGrad)"
-        stroke="url(#uinGoldGrad)"
-        strokeWidth="1.4"
-      />
-
-      {/* Open Academic Book & Rising Light Ray */}
-      <path
-        d="M22.5 29.5C22.5 28.4 23.4 27.6 24.5 27.8C27.1 28.2 29.7 29.4 32 31.3C34.3 29.4 36.9 28.2 39.5 27.8C40.6 27.6 41.5 28.4 41.5 29.5V37.6C41.5 38.5 40.8 39.2 39.9 39.3C37.2 39.6 34.4 40.7 32 42.3C29.6 40.7 26.8 39.6 24.1 39.3C23.2 39.2 22.5 38.5 22.5 37.6V29.5Z"
-        fill="#FFFFFF"
-        fillOpacity="0.94"
-      />
-      <path
-        d="M32 31.3V42"
-        stroke="#0F5236"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      {/* Top Academic Star Accent */}
-      <path
-        d="M32 21.5L33.2 24.3L36 25.5L33.2 26.7L32 29.5L30.8 26.7L28 25.5L30.8 24.3L32 21.5Z"
-        fill="url(#uinGoldGrad)"
-      />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}assets/aistudio/image_2a48be76.png`}
+      alt="Logo UIN Sunan Kalijaga Yogyakarta"
+      decoding="async"
+      className={`${className} object-contain select-none`}
+      draggable={false}
+    />
   );
 }
 

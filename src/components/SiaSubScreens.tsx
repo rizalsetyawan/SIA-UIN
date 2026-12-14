@@ -133,7 +133,7 @@ export function PengajuanSuratScreen({
   if (step === 'autofill' || step === 'success') {
     return (
       <div className="flex-1 flex flex-col justify-between min-h-0 relative">
-        <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4">
+        <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
           <div className="flex flex-col gap-3.5">
             {/* Student Profile Strip */}
             <div className="lg-glass rounded-[20px] p-4 flex items-center gap-3.5 lg-enter lg-delay-0">
@@ -159,21 +159,21 @@ export function PengajuanSuratScreen({
               }`}
               noValidate
             >
-              <label className="flex items-center gap-2.5">
-                <span className="w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
+              <label className="flex items-center gap-2 sm:gap-2.5">
+                <span className="w-14 sm:w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
                   Nama
                 </span>
                 <input
                   type="text"
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
-                  className="flex-1 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
 
-              <label className="flex items-center gap-2.5">
-                <span className="w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
+              <label className="flex items-center gap-2 sm:gap-2.5">
+                <span className="w-14 sm:w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
                   TTL
                 </span>
                 <input
@@ -184,46 +184,46 @@ export function PengajuanSuratScreen({
                     setTtl(e.target.value);
                     if (autofillError) setAutofillError(null);
                   }}
-                  className="flex-1 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
 
-              <label className="flex items-center gap-2.5">
-                <span className="w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
+              <label className="flex items-center gap-2 sm:gap-2.5">
+                <span className="w-14 sm:w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
                   Domisili
                 </span>
                 <input
                   type="text"
                   value={domisili}
                   onChange={(e) => setDomisili(e.target.value)}
-                  className="flex-1 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
 
-              <label className="flex items-center gap-2.5">
-                <span className="w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
+              <label className="flex items-center gap-2 sm:gap-2.5">
+                <span className="w-14 sm:w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
                   NIM
                 </span>
                 <input
                   type="text"
                   value={nim}
                   onChange={(e) => setNim(e.target.value)}
-                  className="flex-1 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] font-mono-num focus:outline-none"
+                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] font-mono-num focus:outline-none"
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
 
-              <label className="flex items-center gap-2.5">
-                <span className="w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
+              <label className="flex items-center gap-2 sm:gap-2.5">
+                <span className="w-14 sm:w-16 shrink-0 text-[12.5px] font-semibold text-[var(--text-secondary)]">
                   Prodi
                 </span>
                 <input
                   type="text"
                   value={prodi}
                   onChange={(e) => setProdi(e.target.value)}
-                  className="flex-1 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
@@ -295,12 +295,12 @@ export function PengajuanSuratScreen({
         {/* Screen 5: Pop-up Selesai */}
         {step === 'success' && (
           <div
-            className="absolute inset-0 z-30 bg-black/35 backdrop-blur-md px-5 flex items-center justify-center lg-backdrop-enter"
+            className="absolute inset-0 z-30 bg-black/35 backdrop-blur-md px-4 sm:px-5 py-4 overflow-y-auto flex items-center justify-center lg-backdrop-enter"
             role="dialog"
             aria-modal="true"
             aria-labelledby="surat-success-title"
           >
-            <div className="w-full lg-glass-elevated rounded-[28px] p-6 flex flex-col items-center text-center gap-4 lg-sheet-enter">
+            <div className="w-full max-w-[380px] lg-glass-elevated rounded-[28px] p-5 sm:p-6 flex flex-col items-center text-center gap-4 lg-sheet-enter">
               <div className="w-16 h-16 rounded-full bg-[var(--brand-soft)] border border-[var(--brand-primary)]/25 flex items-center justify-center text-[var(--brand-primary)]">
                 <Check className="w-8 h-8 stroke-[2.5]" aria-hidden="true" />
               </div>
@@ -349,7 +349,7 @@ export function PengajuanSuratScreen({
   }
 
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
       <div className={`flex flex-col gap-4 ${isShaking ? 'lg-shake' : ''}`}>
         {/* 1. Jenis Surat Dropdown */}
         <div className="lg-enter lg-delay-0">
@@ -514,7 +514,7 @@ export function TranskripScreen({
   const data = SEMESTER_DATA[semester];
 
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4 relative">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
       <div className="flex flex-col gap-3.5">
         <div className="lg-glass rounded-2xl min-h-[48px] px-4 flex items-center justify-between lg-enter lg-delay-0">
           <select
@@ -632,7 +632,7 @@ export function LiveTrackerScreen({
         ];
 
     return (
-      <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-4 relative">
+      <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
         <div className="flex flex-col gap-4">
           <div className="lg-enter lg-delay-0">
             <span className="text-[11px] uppercase tracking-[0.08em] font-bold text-[var(--brand-primary)]">
@@ -721,7 +721,7 @@ export function LiveTrackerScreen({
   const activeCount = items.filter((item) => !item.completed).length;
 
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col gap-4">
       <div className="flex flex-col gap-1 lg-enter lg-delay-0">
         <h2 className="text-[20px] font-extrabold text-[var(--text-primary)]">
           Live tracker Pengajuan
@@ -793,7 +793,7 @@ export function SettingScreen({
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   return (
-    <main className="flex-1 overflow-y-auto px-5 py-4 flex flex-col justify-between gap-5">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-5">
       <div className="flex flex-col gap-4">
         <section className="lg-glass rounded-[22px] p-4 flex items-center gap-3.5 lg-enter lg-delay-0">
           <div className="w-14 h-14 rounded-2xl bg-[var(--brand-primary)] text-white dark:text-[#09120E] shrink-0 flex items-center justify-center font-extrabold text-[20px]">
