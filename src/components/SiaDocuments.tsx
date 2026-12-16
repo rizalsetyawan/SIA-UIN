@@ -1,5 +1,16 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Download, QrCode } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, CheckCircle2, Download, QrCode } from 'lucide-react';
+import {
+  buildOfficialLetterHtml,
+  buildTranscriptHtml,
+  downloadStandaloneHtml,
+  formatIndonesianDayDate,
+  formatIndonesianFullDate,
+  formatLiveClock,
+  generateOfficialLetterNumber,
+  getOfficialLetterCopy,
+  slugifyFilename,
+} from '../utils/siaHelpers';
 import { UinSunanKalijagaEmblem } from './Icons';
 import type { AuthenticatedStudent } from './LoginScreen';
 import { TactileButton } from './TactileButton';
@@ -10,20 +21,35 @@ import { TactileButton } from './TactileButton';
 
 export function NotificationLockscreenView({
   reduceMotion,
+  notificationTitle = 'Surat sudah selesai',
   onOpenCompletedTracker,
 }: {
   reduceMotion: boolean;
+  notificationTitle?: string;
   onOpenCompletedTracker: () => void;
 }) {
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 15000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const liveTime = formatLiveClock(now);
+  const liveDayDate = formatIndonesianDayDate(now);
+
   return (
-    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-6 flex flex-col items-center gap-8 sm:gap-10 relative">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-6 flex flex-col items-center gap-8 sm:gap-10 relative">
       {/* Large Bold Centered iOS Lock-Screen Clock */}
-      <div className="pt-4 flex flex-col items-center justify-center text-center lg-enter lg-delay-0" aria-label="Jam 15:51">
-        <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
-          Sabtu, 12 Desember
+      <div
+        className="pt-4 flex flex-col items-center justify-center text-center lg-enter lg-delay-0"
+        aria-label={`Jam ${liveTime}, ${liveDayDate}`}
+      >
+        <span className="text-[13px] font-semibold text-[var(--text-secondary)] capitalize">
+          {liveDayDate}
         </span>
         <div className="text-[64px] sm:text-[72px] leading-none font-extrabold tracking-[-0.04em] text-[var(--text-primary)] font-mono-num mt-1">
-          15:51
+          {liveTime}
         </div>
       </div>
 
@@ -32,7 +58,7 @@ export function NotificationLockscreenView({
         type="button"
         reduceMotion={reduceMotion}
         onClick={onOpenCompletedTracker}
-        aria-label="Notifikasi SIA: Surat sudah selesai. Ketuk untuk membuka Live Tracker"
+        aria-label={`Notifikasi SIA: ${notificationTitle}. Ketuk untuk membuka Live Tracker`}
         className="w-full text-left lg-glass-elevated rounded-[24px] p-4 flex items-center gap-3.5 lg-enter lg-delay-1"
       >
         <div
@@ -49,7 +75,7 @@ export function NotificationLockscreenView({
             </span>
           </div>
           <p className="text-[13.5px] font-medium text-[var(--text-secondary)]">
-            Surat sudah selesai
+            {notificationTitle}
           </p>
         </div>
       </TactileButton>
@@ -65,17 +91,43 @@ export function SuratBerQrScreen({
   student,
   letterTitle,
   domisili,
+  refCode,
   reduceMotion,
 }: {
   student: AuthenticatedStudent;
   letterTitle: string;
   domisili: string;
+  refCode?: string;
   reduceMotion: boolean;
 }) {
-  const [saved, setSaved] = useState(false);
+  const [savedFileName, setSavedFileName] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [letterNumber] = useState<string>(() => generateOfficialLetterNumber(refCode));
+  const [issuedDate] = useState<string>(() => formatIndonesianFullDate());
+
+  const letterCopy = getOfficialLetterCopy(letterTitle);
+
+  const handleDownloadLetter = () => {
+    const fileName = `surat_${slugifyFilename(letterTitle)}_${student.nim}.html`;
+    const html = buildOfficialLetterHtml({
+      student,
+      letterTitle,
+      letterNumber,
+      domisili,
+      issuedDate,
+    });
+    const ok = downloadStandaloneHtml(fileName, html);
+    if (ok) {
+      setDownloadError(null);
+      setSavedFileName(fileName);
+    } else {
+      setSavedFileName(null);
+      setDownloadError('Gagal memicu unduhan dokumen. Periksa izin unduhan peramban Anda.');
+    }
+  };
 
   return (
-    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
       {/* Crisp White A4 Official Letter Sheet (high-contrast paper document) */}
       <article
         className="shrink-0 sm:flex-1 bg-white text-[#101915] border border-[#DCE3DF] rounded-[16px] p-4 shadow-[0_14px_34px_-12px_rgba(16,25,21,0.14)] flex flex-col justify-between gap-4 lg-enter lg-delay-0"
@@ -88,13 +140,13 @@ export function SuratBerQrScreen({
               <UinSunanKalijagaEmblem className="w-8 h-8" />
             </div>
             <div className="min-w-0">
-              <div className="text-[9.5px] font-bold tracking-[0.04em] text-[#0F5236] uppercase">
+              <div className="text-[11px] font-bold tracking-[0.04em] text-[#0F5236] uppercase">
                 Kementerian Agama Republik Indonesia
               </div>
-              <div className="text-[12px] font-extrabold text-[#101915] leading-tight">
+              <div className="text-[12.5px] font-extrabold text-[#101915] leading-tight">
                 UIN Sunan Kalijaga Yogyakarta
               </div>
-              <div className="text-[10px] text-[#4E5D55]">
+              <div className="text-[11px] text-[#4E5D55]">
                 {student.fakultas} · Jl. Marsda Adisucipto
               </div>
             </div>
@@ -103,16 +155,16 @@ export function SuratBerQrScreen({
           {/* 2. Document Heading */}
           <div className="text-center flex flex-col gap-0.5">
             <h2 className="text-[13.5px] font-extrabold text-[#101915] underline underline-offset-4 uppercase">
-              {letterTitle === 'Surat aktif' ? 'SURAT KETERANGAN AKTIF KULIAH' : letterTitle}
+              {letterCopy.heading}
             </h2>
-            <span className="text-[10.5px] text-[#4E5D55] font-mono-num">
-              Nomor: B-0841/Un.02/FST/PP.00.9/12/2026
+            <span className="text-[11px] text-[#4E5D55] font-mono-num">
+              Nomor: {letterNumber}
             </span>
           </div>
 
           {/* 3. Body */}
-          <section className="flex flex-col gap-2.5 text-[11.5px] leading-[1.55] text-[#101915]">
-            <p>Dekan Fakultas Sains dan Teknologi UIN Sunan Kalijaga Yogyakarta menerangkan bahwa:</p>
+          <section className="flex flex-col gap-2.5 text-[12px] leading-[1.55] text-[#101915]">
+            <p>{letterCopy.opening}</p>
 
             <div className="pl-3 flex flex-col gap-1 border-l-2 border-[#0F5236]/25">
               <div className="flex">
@@ -133,18 +185,19 @@ export function SuratBerQrScreen({
               </div>
             </div>
 
-            <p>
-              Adalah benar-benar mahasiswa aktif pada Semester Gasal Tahun Akademik 2026/2027. Surat
-              ini dibuat untuk dipergunakan sebagaimana mestinya.
-            </p>
+            <p>{letterCopy.closing}</p>
           </section>
         </div>
 
         {/* 4. QR Verification Stamp */}
         <div className="flex items-end justify-between pt-2.5 border-t border-[#DCE3DF]">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] text-[#4E5D55] font-mono-num">Yogyakarta, 12 Desember 2026</span>
-            <span className="text-[11px] font-bold text-[#0F5236]">Terverifikasi Digital TU FST</span>
+            <span className="text-[11px] text-[#4E5D55] font-mono-num">
+              Yogyakarta, {issuedDate}
+            </span>
+            <span className="text-[11.5px] font-bold text-[#0F5236]">
+              Terverifikasi Digital TU FST
+            </span>
           </div>
           <div
             className="w-14 h-14 border border-[#0F5236]/25 rounded-xl p-1.5 bg-[#F8FAF9] flex items-center justify-center text-[#0F5236] shrink-0"
@@ -159,20 +212,28 @@ export function SuratBerQrScreen({
         <TactileButton
           type="button"
           reduceMotion={reduceMotion}
-          onClick={() => setSaved(true)}
+          onClick={handleDownloadLetter}
           className="w-full min-h-[48px] px-4 lg-btn-primary rounded-2xl text-[14.5px] font-bold flex items-center justify-center gap-2"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
-          <span>Simpan PDF ke Perangkat</span>
+          <span>Simpan Dokumen (.html)</span>
         </TactileButton>
-        {saved && (
+        {savedFileName && (
           <p
             role="status"
-            aria-live="polite"
             className="text-[12.5px] font-semibold text-[var(--brand-primary)] text-center flex items-center justify-center gap-1.5"
           >
-            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            <span>Surat Aktif Mahasiswa PDF tersimpan di perangkat.</span>
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Dokumen {savedFileName} berhasil diunduh.</span>
+          </p>
+        )}
+        {downloadError && (
+          <p
+            role="alert"
+            className="text-[12.5px] font-semibold text-[var(--danger)] text-center flex items-center justify-center gap-1.5"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{downloadError}</span>
           </p>
         )}
       </div>
@@ -197,10 +258,31 @@ export function PratinjauTranskripScreen({
   courses: Array<[string, string, string]>;
   reduceMotion: boolean;
 }) {
-  const [saved, setSaved] = useState(false);
+  const [savedFileName, setSavedFileName] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [issuedDate] = useState<string>(() => formatIndonesianFullDate());
+
+  const handleDownloadTranscript = () => {
+    const fileName = `transkrip_${student.nim}.html`;
+    const html = buildTranscriptHtml({
+      student,
+      ipk,
+      totalSks,
+      courses,
+      issuedDate,
+    });
+    const ok = downloadStandaloneHtml(fileName, html);
+    if (ok) {
+      setDownloadError(null);
+      setSavedFileName(fileName);
+    } else {
+      setSavedFileName(null);
+      setDownloadError('Gagal memicu unduhan transkrip. Periksa izin unduhan peramban Anda.');
+    }
+  };
 
   return (
-    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
       <article
         className="shrink-0 sm:flex-1 bg-white text-[#101915] border border-[#DCE3DF] rounded-[16px] p-4 shadow-[0_14px_34px_-12px_rgba(16,25,21,0.14)] flex flex-col justify-between gap-4 lg-enter lg-delay-0"
         aria-label="Pratinjau Transkrip Nilai Sementara"
@@ -212,10 +294,10 @@ export function PratinjauTranskripScreen({
               <UinSunanKalijagaEmblem className="w-7 h-7" />
             </div>
             <div className="min-w-0">
-              <div className="text-[12px] font-extrabold text-[#101915] leading-tight">
+              <div className="text-[12.5px] font-extrabold text-[#101915] leading-tight">
                 UIN Sunan Kalijaga Yogyakarta
               </div>
-              <div className="text-[10px] text-[#4E5D55]">
+              <div className="text-[11px] text-[#4E5D55]">
                 {student.fakultas} · {student.programStudi}
               </div>
             </div>
@@ -261,8 +343,8 @@ export function PratinjauTranskripScreen({
             <span className="text-[12px] text-[#101915] font-bold font-mono-num">
               IPK: {ipk} | Total: {totalSks}
             </span>
-            <span className="text-[10px] text-[#0F5236] font-semibold">
-              Dokumen Sah Akademik Digital
+            <span className="text-[11px] text-[#0F5236] font-semibold">
+              Dokumen Sah Akademik Digital · {issuedDate}
             </span>
           </div>
           <div
@@ -278,20 +360,28 @@ export function PratinjauTranskripScreen({
         <TactileButton
           type="button"
           reduceMotion={reduceMotion}
-          onClick={() => setSaved(true)}
+          onClick={handleDownloadTranscript}
           className="w-full min-h-[48px] px-4 lg-btn-primary rounded-2xl text-[14.5px] font-bold flex items-center justify-center gap-2"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
-          <span>Simpan ke Perangkat</span>
+          <span>Simpan Dokumen (.html)</span>
         </TactileButton>
-        {saved && (
+        {savedFileName && (
           <p
             role="status"
-            aria-live="polite"
             className="text-[12.5px] font-semibold text-[var(--brand-primary)] text-center flex items-center justify-center gap-1.5"
           >
-            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            <span>Transkrip PDF tersimpan di perangkat.</span>
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Dokumen {savedFileName} berhasil diunduh.</span>
+          </p>
+        )}
+        {downloadError && (
+          <p
+            role="alert"
+            className="text-[12.5px] font-semibold text-[var(--danger)] text-center flex items-center justify-center gap-1.5"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{downloadError}</span>
           </p>
         )}
       </div>

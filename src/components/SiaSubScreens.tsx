@@ -1,17 +1,31 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Bell,
   Check,
   ChevronDown,
   ChevronRight,
   Download,
   FileCheck2,
   FileText,
+  Trash2,
   Upload,
   User,
+  X,
 } from 'lucide-react';
+import {
+  formatFileSize,
+  generateReferenceCode,
+  SEMESTER_DATA,
+  type TranscriptPayload,
+  validateFileSelection,
+} from '../utils/siaHelpers';
+import { AccessibleDialog } from './AccessibleDialog';
+import { IosActivityIndicator } from './Icons';
 import type { AuthenticatedStudent } from './LoginScreen';
 import { TactileButton } from './TactileButton';
+
+export type { TranscriptPayload };
 
 export type SiaRoute =
   | 'dashboard'
@@ -25,7 +39,7 @@ export type SiaRoute =
   | 'setting';
 
 const LETTER_REQUIREMENTS: Record<string, string[]> = {
-  'Surat aktif': [
+  'Surat Aktif Mahasiswa': [
     'KTM',
     'Pas foto',
     'Bukti pembayaran UKT berjalan',
@@ -56,9 +70,11 @@ const LETTER_REQUIREMENTS: Record<string, string[]> = {
 interface PengajuanSuratScreenProps {
   student: AuthenticatedStudent;
   reduceMotion: boolean;
-  onGoToTracker: (submittedLetterType: string, domisili: string) => void;
+  onGoToTracker: (submittedLetterType: string, domisili: string, refCode: string) => void;
   onBackToDashboard: () => void;
 }
+
+type AutofillFieldKey = 'nama' | 'ttl' | 'domisili' | 'nim' | 'prodi';
 
 export function PengajuanSuratScreen({
   student,
@@ -67,21 +83,40 @@ export function PengajuanSuratScreen({
   onBackToDashboard,
 }: PengajuanSuratScreenProps) {
   const [step, setStep] = useState<'form' | 'autofill' | 'success'>('form');
-  const [letterType, setLetterType] = useState<string>('Surat aktif');
-  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [letterType, setLetterType] = useState<string>('Surat Aktif Mahasiswa');
+  const [uploadedFile, setUploadedFile] = useState<{ name: string; size: number } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const mainScrollRef = useRef<HTMLElement | null>(null);
+  const successCloseBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Screen 4 Auto-fill form state (defaults match KonfirmasiAutofill spec)
+  // Screen 4 Auto-fill form state
   const [nama, setNama] = useState(student.name);
   const [ttl, setTtl] = useState('');
   const [domisili, setDomisili] = useState('Nologaten');
   const [nim, setNim] = useState(student.nim);
   const [prodi, setProdi] = useState(student.programStudi);
   const [autofillError, setAutofillError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<AutofillFieldKey, boolean>>>({});
   const [isShaking, setIsShaking] = useState(false);
+  const [generatedRefCode, setGeneratedRefCode] = useState<string>(() =>
+    generateReferenceCode('SIA'),
+  );
 
-  const requirements = LETTER_REQUIREMENTS[letterType] ?? LETTER_REQUIREMENTS['Surat aktif'];
+  const namaRef = useRef<HTMLInputElement | null>(null);
+  const ttlRef = useRef<HTMLInputElement | null>(null);
+  const domisiliRef = useRef<HTMLInputElement | null>(null);
+  const nimRef = useRef<HTMLInputElement | null>(null);
+  const prodiRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTop = 0;
+    }
+  }, [step]);
+
+  const requirements =
+    LETTER_REQUIREMENTS[letterType] ?? LETTER_REQUIREMENTS['Surat Aktif Mahasiswa'];
 
   const triggerShake = () => {
     if (reduceMotion) return;
@@ -92,26 +127,47 @@ export function PengajuanSuratScreen({
     });
   };
 
-  const handleUploadBoxClick = () => {
-    if (!uploadedFileName) {
-      setUploadedFileName('berkas_persyaratan.pdf');
-      setFormError(null);
-    } else {
-      fileInputRef.current?.click();
+  const handleLetterTypeChange = (nextType: string) => {
+    setLetterType(nextType);
+    setUploadedFile(null);
+    setFormError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
+  };
+
+  const handleUploadBoxClick = () => {
+    fileInputRef.current?.click();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setUploadedFileName(file.name);
-      setFormError(null);
+    if (!file) return;
+
+    const validation = validateFileSelection(file, 5, ['.pdf', '.jpg', '.jpeg', '.png']);
+    if (!validation.valid) {
+      setUploadedFile(null);
+      setFormError(validation.error ?? 'Berkas tidak valid.');
+      e.target.value = '';
+      triggerShake();
+      return;
+    }
+
+    setUploadedFile({ name: file.name, size: file.size });
+    setFormError(null);
+  };
+
+  const handleRemoveFile = () => {
+    setUploadedFile(null);
+    setFormError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
   const handleContinueToAutofill = () => {
-    if (!uploadedFileName) {
-      setFormError('Unggah berkas persyaratan terlebih dahulu (ketuk kartu Upload Persyaratan).');
+    if (!uploadedFile) {
+      setFormError('Unggah berkas persyaratan terlebih dahulu (PDF, JPG, atau PNG, maks. 5 MB).');
       triggerShake();
       return;
     }
@@ -121,19 +177,62 @@ export function PengajuanSuratScreen({
 
   const handleSubmitAutofill = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nama.trim() || !ttl.trim() || !domisili.trim() || !nim.trim() || !prodi.trim()) {
-      setAutofillError('* masih ada data yang belum diisi (lengkapi TTL terlebih dahulu).');
+    const missingLabels: string[] = [];
+    const nextErrors: Partial<Record<AutofillFieldKey, boolean>> = {};
+    let firstInvalidRef: React.RefObject<HTMLInputElement | null> | null = null;
+
+    if (!nama.trim()) {
+      nextErrors.nama = true;
+      missingLabels.push('Nama');
+      firstInvalidRef ??= namaRef;
+    }
+
+    const cleanTtl = ttl.trim();
+    if (!cleanTtl || cleanTtl.length < 6 || !/[a-zA-Z]/.test(cleanTtl) || !/\d/.test(cleanTtl)) {
+      nextErrors.ttl = true;
+      missingLabels.push('TTL (contoh: Yogyakarta, 14 Mei 2006)');
+      firstInvalidRef ??= ttlRef;
+    }
+
+    if (!domisili.trim()) {
+      nextErrors.domisili = true;
+      missingLabels.push('Domisili');
+      firstInvalidRef ??= domisiliRef;
+    }
+
+    if (!/^\d{11}$/.test(nim.trim())) {
+      nextErrors.nim = true;
+      missingLabels.push('NIM (harus tepat 11 digit angka)');
+      firstInvalidRef ??= nimRef;
+    }
+
+    if (!prodi.trim()) {
+      nextErrors.prodi = true;
+      missingLabels.push('Prodi');
+      firstInvalidRef ??= prodiRef;
+    }
+
+    if (missingLabels.length > 0) {
+      setFieldErrors(nextErrors);
+      setAutofillError(`Periksa kembali kolom berikut: ${missingLabels.join(', ')}.`);
+      firstInvalidRef?.current?.focus();
       triggerShake();
       return;
     }
+
+    setFieldErrors({});
     setAutofillError(null);
+    setGeneratedRefCode(generateReferenceCode('SIA'));
     setStep('success');
   };
 
   if (step === 'autofill' || step === 'success') {
     return (
       <div className="flex-1 flex flex-col justify-between min-h-0 relative">
-        <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
+        <main
+          ref={mainScrollRef}
+          className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4"
+        >
           <div className="flex flex-col gap-3.5">
             {/* Student Profile Strip */}
             <div className="lg-glass rounded-[20px] p-4 flex items-center gap-3.5 lg-enter lg-delay-0">
@@ -164,10 +263,20 @@ export function PengajuanSuratScreen({
                   Nama
                 </span>
                 <input
+                  ref={namaRef}
+                  name="nama"
                   type="text"
+                  autoComplete="name"
                   value={nama}
-                  onChange={(e) => setNama(e.target.value)}
-                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  aria-invalid={Boolean(fieldErrors.nama)}
+                  aria-describedby={autofillError ? 'autofill-error' : undefined}
+                  onChange={(e) => {
+                    setNama(e.target.value);
+                    if (fieldErrors.nama) setFieldErrors((p) => ({ ...p, nama: false }));
+                    if (autofillError) setAutofillError(null);
+                  }}
+                  className="flex-1 min-w-0 min-h-[48px] px-3 lg-glass-recessed rounded-xl text-[14px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  data-invalid={Boolean(fieldErrors.nama)}
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
@@ -177,14 +286,21 @@ export function PengajuanSuratScreen({
                   TTL
                 </span>
                 <input
+                  ref={ttlRef}
+                  name="ttl"
                   type="text"
+                  autoComplete="bday"
                   placeholder="Yogyakarta, 14 Mei 2006"
                   value={ttl}
+                  aria-invalid={Boolean(fieldErrors.ttl)}
+                  aria-describedby={autofillError ? 'autofill-error' : undefined}
                   onChange={(e) => {
                     setTtl(e.target.value);
+                    if (fieldErrors.ttl) setFieldErrors((p) => ({ ...p, ttl: false }));
                     if (autofillError) setAutofillError(null);
                   }}
-                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+                  className="flex-1 min-w-0 min-h-[48px] px-3 lg-glass-recessed rounded-xl text-[14px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+                  data-invalid={Boolean(fieldErrors.ttl)}
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
@@ -194,10 +310,20 @@ export function PengajuanSuratScreen({
                   Domisili
                 </span>
                 <input
+                  ref={domisiliRef}
+                  name="domisili"
                   type="text"
+                  autoComplete="address-level2"
                   value={domisili}
-                  onChange={(e) => setDomisili(e.target.value)}
-                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  aria-invalid={Boolean(fieldErrors.domisili)}
+                  aria-describedby={autofillError ? 'autofill-error' : undefined}
+                  onChange={(e) => {
+                    setDomisili(e.target.value);
+                    if (fieldErrors.domisili) setFieldErrors((p) => ({ ...p, domisili: false }));
+                    if (autofillError) setAutofillError(null);
+                  }}
+                  className="flex-1 min-w-0 min-h-[48px] px-3 lg-glass-recessed rounded-xl text-[14px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  data-invalid={Boolean(fieldErrors.domisili)}
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
@@ -207,10 +333,23 @@ export function PengajuanSuratScreen({
                   NIM
                 </span>
                 <input
+                  ref={nimRef}
+                  name="nim"
                   type="text"
+                  inputMode="numeric"
+                  maxLength={11}
+                  autoComplete="username"
                   value={nim}
-                  onChange={(e) => setNim(e.target.value)}
-                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] font-mono-num focus:outline-none"
+                  aria-invalid={Boolean(fieldErrors.nim)}
+                  aria-describedby={autofillError ? 'autofill-error' : undefined}
+                  onChange={(e) => {
+                    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 11);
+                    setNim(digitsOnly);
+                    if (fieldErrors.nim) setFieldErrors((p) => ({ ...p, nim: false }));
+                    if (autofillError) setAutofillError(null);
+                  }}
+                  className="flex-1 min-w-0 min-h-[48px] px-3 lg-glass-recessed rounded-xl text-[14px] font-medium text-[var(--text-primary)] font-mono-num focus:outline-none"
+                  data-invalid={Boolean(fieldErrors.nim)}
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
@@ -220,10 +359,20 @@ export function PengajuanSuratScreen({
                   Prodi
                 </span>
                 <input
+                  ref={prodiRef}
+                  name="prodi"
                   type="text"
+                  autoComplete="organization-title"
                   value={prodi}
-                  onChange={(e) => setProdi(e.target.value)}
-                  className="flex-1 min-w-0 min-h-[42px] px-3 lg-glass-recessed rounded-xl text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  aria-invalid={Boolean(fieldErrors.prodi)}
+                  aria-describedby={autofillError ? 'autofill-error' : undefined}
+                  onChange={(e) => {
+                    setProdi(e.target.value);
+                    if (fieldErrors.prodi) setFieldErrors((p) => ({ ...p, prodi: false }));
+                    if (autofillError) setAutofillError(null);
+                  }}
+                  className="flex-1 min-w-0 min-h-[48px] px-3 lg-glass-recessed rounded-xl text-[14px] font-medium text-[var(--text-primary)] focus:outline-none"
+                  data-invalid={Boolean(fieldErrors.prodi)}
                 />
                 <span className="text-[13px] font-bold text-[var(--accent-gold)]">*</span>
               </label>
@@ -231,8 +380,8 @@ export function PengajuanSuratScreen({
 
             {autofillError ? (
               <div
+                id="autofill-error"
                 role="alert"
-                aria-live="polite"
                 className="px-3 py-2 rounded-xl bg-[var(--danger-bg)] border border-[var(--danger-border)] text-[var(--danger)] text-[12.5px] font-medium flex items-center justify-between gap-2"
               >
                 <span className="flex items-center gap-2">
@@ -240,33 +389,36 @@ export function PengajuanSuratScreen({
                   <span>{autofillError}</span>
                 </span>
                 {!ttl.trim() && (
-                  <button
+                  <TactileButton
                     type="button"
+                    reduceMotion={reduceMotion}
                     onClick={() => {
                       setTtl('Yogyakarta, 14 Mei 2006');
+                      setFieldErrors((p) => ({ ...p, ttl: false }));
                       setAutofillError(null);
                     }}
-                    className="text-[12px] font-bold underline shrink-0"
+                    className="min-h-[44px] px-2.5 rounded-xl text-[12px] font-bold underline shrink-0"
                   >
-                    Isi TTL
-                  </button>
+                    Isi TTL Demo
+                  </TactileButton>
                 )}
               </div>
             ) : (
-              <div className="flex items-center justify-between px-1">
+              <div className="flex items-center justify-between gap-2 px-1">
                 <p className="text-[12px] font-medium text-[var(--accent-gold)]">
                   {!ttl.trim()
                     ? '* masih ada data yang belum diisi'
                     : '* pastikan seluruh data sesuai KTP & KTM'}
                 </p>
                 {!ttl.trim() && (
-                  <button
+                  <TactileButton
                     type="button"
+                    reduceMotion={reduceMotion}
                     onClick={() => setTtl('Yogyakarta, 14 Mei 2006')}
-                    className="text-[12px] font-semibold text-[var(--brand-primary)] hover:underline"
+                    className="min-h-[44px] px-2.5 -mr-1 rounded-xl text-[12px] font-semibold text-[var(--brand-primary)] hover:underline shrink-0"
                   >
                     Isi TTL Demo
-                  </button>
+                  </TactileButton>
                 )}
               </div>
             )}
@@ -293,63 +445,74 @@ export function PengajuanSuratScreen({
         </main>
 
         {/* Screen 5: Pop-up Selesai */}
-        {step === 'success' && (
-          <div
-            className="absolute inset-0 z-30 bg-black/35 backdrop-blur-md px-4 sm:px-5 py-4 overflow-y-auto flex items-center justify-center lg-backdrop-enter"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="surat-success-title"
+        <AccessibleDialog
+          open={step === 'success'}
+          onClose={() => setStep('autofill')}
+          labelledBy="surat-success-title"
+          initialFocusRef={successCloseBtnRef}
+          className="w-full max-w-[380px] lg-glass-elevated rounded-[28px] p-5 sm:p-6 flex flex-col items-center text-center gap-4 lg-sheet-enter relative"
+        >
+          <TactileButton
+            ref={successCloseBtnRef}
+            type="button"
+            reduceMotion={reduceMotion}
+            onClick={() => setStep('autofill')}
+            aria-label="Tutup dialog konfirmasi"
+            className="min-w-[44px] min-h-[44px] absolute top-3 right-3 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
           >
-            <div className="w-full max-w-[380px] lg-glass-elevated rounded-[28px] p-5 sm:p-6 flex flex-col items-center text-center gap-4 lg-sheet-enter">
-              <div className="w-16 h-16 rounded-full bg-[var(--brand-soft)] border border-[var(--brand-primary)]/25 flex items-center justify-center text-[var(--brand-primary)]">
-                <Check className="w-8 h-8 stroke-[2.5]" aria-hidden="true" />
-              </div>
+            <X className="w-5 h-5" aria-hidden="true" />
+          </TactileButton>
 
-              <div className="flex flex-col gap-1.5">
-                <h2
-                  id="surat-success-title"
-                  className="text-[19px] font-extrabold text-[var(--text-primary)] text-balance"
-                >
-                  Surat telah berhasil diajukan
-                </h2>
-                <p className="text-[13.5px] text-[var(--text-secondary)]">
-                  No. Ref:{' '}
-                  <span className="font-bold text-[var(--text-primary)] font-mono-num">
-                    SIA-2026-0841
-                  </span>
-                </p>
-                <p className="text-[12px] font-semibold text-[var(--accent-gold)]">
-                  Estimasi verifikasi TU: 1–2 hari kerja
-                </p>
-              </div>
-
-              <div className="w-full flex flex-col gap-2.5 pt-1">
-                <TactileButton
-                  type="button"
-                  reduceMotion={reduceMotion}
-                  onClick={() => onGoToTracker(letterType, domisili)}
-                  className="w-full min-h-[48px] px-4 lg-btn-primary rounded-2xl text-[15px] font-bold flex items-center justify-center"
-                >
-                  Live track
-                </TactileButton>
-                <TactileButton
-                  type="button"
-                  reduceMotion={reduceMotion}
-                  onClick={onBackToDashboard}
-                  className="w-full min-h-[48px] px-4 lg-glass rounded-2xl text-[14.5px] font-bold text-[var(--text-primary)] flex items-center justify-center"
-                >
-                  Kembali ke menu
-                </TactileButton>
-              </div>
-            </div>
+          <div className="w-16 h-16 rounded-full bg-[var(--brand-soft)] border border-[var(--brand-primary)]/25 flex items-center justify-center text-[var(--brand-primary)] mt-1">
+            <Check className="w-8 h-8 stroke-[2.5]" aria-hidden="true" />
           </div>
-        )}
+
+          <div className="flex flex-col gap-1.5">
+            <h2
+              id="surat-success-title"
+              className="text-[19px] font-extrabold text-[var(--text-primary)] text-balance"
+            >
+              Surat telah berhasil diajukan
+            </h2>
+            <p className="text-[13.5px] text-[var(--text-secondary)]">
+              No. Ref:{' '}
+              <span className="font-bold text-[var(--text-primary)] font-mono-num">
+                {generatedRefCode}
+              </span>
+            </p>
+            <p className="text-[12px] font-semibold text-[var(--accent-gold)]">
+              Estimasi verifikasi TU: 1–2 hari kerja
+            </p>
+          </div>
+
+          <div className="w-full flex flex-col gap-2.5 pt-1">
+            <TactileButton
+              type="button"
+              reduceMotion={reduceMotion}
+              onClick={() => onGoToTracker(letterType, domisili, generatedRefCode)}
+              className="w-full min-h-[48px] px-4 lg-btn-primary rounded-2xl text-[15px] font-bold flex items-center justify-center"
+            >
+              Live Tracker
+            </TactileButton>
+            <TactileButton
+              type="button"
+              reduceMotion={reduceMotion}
+              onClick={onBackToDashboard}
+              className="w-full min-h-[48px] px-4 lg-glass rounded-2xl text-[14.5px] font-bold text-[var(--text-primary)] flex items-center justify-center"
+            >
+              Kembali ke Menu
+            </TactileButton>
+          </div>
+        </AccessibleDialog>
       </div>
     );
   }
 
   return (
-    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4">
+    <main
+      ref={mainScrollRef}
+      className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4"
+    >
       <div className={`flex flex-col gap-4 ${isShaking ? 'lg-shake' : ''}`}>
         {/* 1. Jenis Surat Dropdown */}
         <div className="lg-enter lg-delay-0">
@@ -363,9 +526,10 @@ export function PengajuanSuratScreen({
             <FileText className="w-[18px] h-[18px] text-[var(--brand-primary)] shrink-0" aria-hidden="true" />
             <select
               id="jenis-surat-select"
+              name="letterType"
               value={letterType}
-              onChange={(e) => setLetterType(e.target.value)}
-              className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[14.5px] font-semibold text-[var(--text-primary)] appearance-none focus:outline-none"
+              onChange={(e) => handleLetterTypeChange(e.target.value)}
+              className="w-full min-h-[48px] bg-transparent border-0 p-0 text-[14.5px] font-semibold text-[var(--text-primary)] appearance-none focus:outline-none"
             >
               {Object.keys(LETTER_REQUIREMENTS).map((type) => (
                 <option key={type} value={type} className="bg-[var(--canvas)] text-[var(--text-primary)]">
@@ -398,9 +562,10 @@ export function PengajuanSuratScreen({
         </section>
 
         {/* 3. Interactive Upload Persyaratan Dropzone */}
-        <div className="lg-enter lg-delay-2">
+        <div className="flex flex-col gap-2 lg-enter lg-delay-2">
           <input
             ref={fileInputRef}
+            tabIndex={-1}
             type="file"
             accept=".pdf,.jpg,.jpeg,.png"
             onChange={handleFileChange}
@@ -412,39 +577,56 @@ export function PengajuanSuratScreen({
             reduceMotion={reduceMotion}
             onClick={handleUploadBoxClick}
             className={`w-full lg-glass-recessed rounded-[20px] border-[1.5px] border-dashed p-5 flex flex-col items-center justify-center gap-2 text-center ${
-              uploadedFileName
+              uploadedFile
                 ? 'border-[var(--brand-primary)] bg-[var(--brand-soft)]'
                 : 'border-[var(--brand-primary)]/35'
             }`}
           >
             <div className="w-11 h-11 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand-primary)]/20 flex items-center justify-center text-[var(--brand-primary)]">
-              {uploadedFileName ? (
+              {uploadedFile ? (
                 <FileCheck2 className="w-5 h-5" aria-hidden="true" />
               ) : (
                 <Upload className="w-5 h-5" aria-hidden="true" />
               )}
             </div>
             <span className="text-[15px] font-bold text-[var(--text-primary)]">
-              {uploadedFileName ? 'Berkas Terlampir' : 'Upload Persyaratan'}
+              {uploadedFile ? 'Berkas Terlampir' : 'Upload Persyaratan'}
             </span>
             <span
-              className={`text-[12.5px] ${
-                uploadedFileName
+              className={`text-[12.5px] break-all ${
+                uploadedFile
                   ? 'text-[var(--brand-primary)] font-semibold'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              {uploadedFileName
-                ? `${uploadedFileName} · Ketuk untuk ganti file`
-                : 'Ketuk untuk lampirkan berkas_persyaratan.pdf'}
+              {uploadedFile
+                ? `${uploadedFile.name} (${formatFileSize(uploadedFile.size)}) · Ketuk untuk ganti`
+                : 'Ketuk untuk memilih berkas (PDF, JPG, PNG · maks. 5 MB)'}
             </span>
           </TactileButton>
+
+          {uploadedFile && (
+            <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl lg-glass">
+              <span className="text-[12.5px] font-medium text-[var(--text-primary)] truncate">
+                {uploadedFile.name}
+              </span>
+              <TactileButton
+                type="button"
+                reduceMotion={reduceMotion}
+                onClick={handleRemoveFile}
+                aria-label={`Hapus berkas ${uploadedFile.name}`}
+                className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--danger)] hover:bg-[var(--danger-bg)] shrink-0"
+              >
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                <span>Hapus</span>
+              </TactileButton>
+            </div>
+          )}
         </div>
 
         {formError && (
           <div
             role="alert"
-            aria-live="polite"
             className="px-3 py-2 rounded-xl bg-[var(--danger-bg)] border border-[var(--danger-border)] text-[var(--danger)] text-[12.5px] font-medium flex items-center gap-2"
           >
             <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -470,39 +652,6 @@ export function PengajuanSuratScreen({
    2. TRANSKRIP NILAI (Screen 10 -> routes to Screen 11 PratinjauTranskripScreen)
    ============================================================================ */
 
-export interface TranscriptPayload {
-  ipk: string;
-  totalSks: string;
-  courses: Array<[string, string, string]>;
-}
-
-const SEMESTER_DATA: Record<'sem1' | 'all', TranscriptPayload> = {
-  sem1: {
-    ipk: '3.74',
-    totalSks: '20 SKS',
-    courses: [
-      ['1. Perancangan Algoritma', '4', 'A'],
-      ['2. Matematika Diskrit', '3', 'B+'],
-      ['3. Interaksi Manusia Komputer', '3', 'A'],
-      ['4. Dasar Pemrograman', '4', 'A-'],
-      ['5. Pancasila & Kewarganegaraan', '3', 'A'],
-      ['6. Bahasa Indonesia Akademik', '3', 'B+'],
-    ],
-  },
-  all: {
-    ipk: '3.81',
-    totalSks: '144 SKS',
-    courses: [
-      ['1. Perancangan Algoritma (Sem 1)', '4', 'A'],
-      ['2. Struktur Data & Algoritma (Sem 2)', '4', 'A'],
-      ['3. Basis Data Lanjut (Sem 3)', '3', 'A-'],
-      ['4. Rekayasa Perangkat Lunak (Sem 4)', '4', 'A'],
-      ['5. Kecerdasan Buatan (Sem 5)', '3', 'A'],
-      ['6. Skripsi & Tugas Akhir (Sem 8)', '6', 'A'],
-    ],
-  },
-};
-
 export function TranskripScreen({
   reduceMotion,
   onOpenPdfPreview,
@@ -514,14 +663,15 @@ export function TranskripScreen({
   const data = SEMESTER_DATA[semester];
 
   return (
-    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
       <div className="flex flex-col gap-3.5">
         <div className="lg-glass rounded-2xl min-h-[48px] px-4 flex items-center justify-between lg-enter lg-delay-0">
           <select
             aria-label="Pilih semester transkrip"
+            name="semesterTranskrip"
             value={semester}
             onChange={(e) => setSemester(e.target.value as 'sem1' | 'all')}
-            className="w-full min-h-[44px] bg-transparent border-0 p-0 text-[14.5px] font-semibold text-[var(--text-primary)] appearance-none focus:outline-none"
+            className="w-full min-h-[48px] bg-transparent border-0 p-0 text-[14.5px] font-semibold text-[var(--text-primary)] appearance-none focus:outline-none"
           >
             <option value="sem1" className="bg-[var(--canvas)] text-[var(--text-primary)]">
               Semester 1
@@ -580,7 +730,7 @@ export function TranskripScreen({
         onClick={() => onOpenPdfPreview(data)}
         className="w-full min-h-[48px] px-4 lg-btn-primary rounded-2xl text-[15px] font-bold flex items-center justify-center lg-enter lg-delay-2"
       >
-        Unduh Transkrip (PDF)
+        Pratinjau &amp; Unduh Transkrip
       </TactileButton>
     </main>
   );
@@ -597,6 +747,7 @@ export interface TrackerItem {
   stage: string;
   completed: boolean;
   domisili?: string;
+  refCode?: string;
 }
 
 export function LiveTrackerScreen({
@@ -614,25 +765,39 @@ export function LiveTrackerScreen({
   onPreviewNotification: (itemId: string) => void;
   reduceMotion: boolean;
 }) {
+  const scrollRef = useRef<HTMLElement | null>(null);
   const selectedItem = items.find((it) => it.id === selectedId) ?? null;
 
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [selectedId]);
+
   if (selectedItem) {
-    const steps = selectedItem.completed
+    const steps: Array<{
+      label: string;
+      time: string;
+      status: 'done' | 'active' | 'pending';
+    }> = selectedItem.completed
       ? [
-          { label: 'Masuk ke sistem (selesai)', time: '09:42 WIB', done: true },
-          { label: 'Verifikasi TU (selesai)', time: '11:18 WIB', done: true },
-          { label: 'Pembuatan QR (selesai)', time: '15:48 WIB', done: true },
-          { label: 'Surat sudah selesai', time: '15:51 WIB', done: true },
+          { label: 'Masuk ke sistem (selesai)', time: '09:42 WIB', status: 'done' },
+          { label: 'Verifikasi TU (selesai)', time: '11:18 WIB', status: 'done' },
+          { label: 'Pembuatan QR (selesai)', time: '15:48 WIB', status: 'done' },
+          { label: 'Surat sudah selesai', time: '15:51 WIB', status: 'done' },
         ]
       : [
-          { label: 'Masuk ke sistem (selesai)', time: '09:41 WIB', done: true },
-          { label: `${selectedItem.stage} (berjalan)`, time: 'Sedang diperiksa', done: false },
-          { label: 'Pembuatan QR Digital', time: 'Menunggu tahap 2', done: false },
-          { label: 'Dokumen siap diunduh', time: 'Estimasi 1–2 hari', done: false },
+          { label: 'Masuk ke sistem (selesai)', time: '09:41 WIB', status: 'done' },
+          { label: `${selectedItem.stage} (diproses)`, time: 'Sedang diperiksa', status: 'active' },
+          { label: 'Pembuatan QR Digital (belum)', time: 'Menunggu tahap 2', status: 'pending' },
+          { label: 'Surat selesai dibuat (belum)', time: 'Estimasi 1–2 hari', status: 'pending' },
         ];
 
     return (
-      <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative">
+      <main
+        ref={scrollRef}
+        className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-4 relative"
+      >
         <div className="flex flex-col gap-4">
           <div className="lg-enter lg-delay-0">
             <span className="text-[11px] uppercase tracking-[0.08em] font-bold text-[var(--brand-primary)]">
@@ -658,16 +823,18 @@ export function LiveTrackerScreen({
                 <li key={st.label} className="relative z-10 flex items-center gap-3.5">
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                      st.done
+                      st.status === 'done'
                         ? 'bg-[var(--brand-primary)] text-white dark:text-[#09120E]'
-                        : 'lg-glass-recessed text-[var(--text-tertiary)]'
+                        : st.status === 'active'
+                          ? 'lg-glass-recessed border border-[var(--accent-gold)]/55 text-[var(--accent-gold)]'
+                          : 'lg-glass-recessed border border-[var(--lg-hairline)] text-[var(--text-tertiary)]'
                     }`}
                   >
-                    {st.done ? (
+                    {st.status === 'done' ? (
                       <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-                    ) : (
-                      <span className="w-2 h-2 rounded-full bg-current" />
-                    )}
+                    ) : st.status === 'active' ? (
+                      <IosActivityIndicator className="w-[18px] h-[18px]" />
+                    ) : null}
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[14px] font-semibold text-[var(--text-primary)]">
@@ -700,7 +867,7 @@ export function LiveTrackerScreen({
               className="flex-1 min-h-[48px] px-4 lg-btn-primary rounded-2xl text-[14.5px] font-bold flex items-center justify-center gap-2"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
-              <span>Download</span>
+              <span>Lihat &amp; Unduh Surat</span>
             </TactileButton>
           ) : (
             <TactileButton
@@ -709,8 +876,8 @@ export function LiveTrackerScreen({
               onClick={() => onPreviewNotification(selectedItem.id)}
               className="flex-1 min-h-[48px] px-4 lg-btn-primary rounded-2xl text-[14px] font-bold flex items-center justify-center gap-2"
             >
-              <Check className="w-4 h-4" aria-hidden="true" />
-              <span>Simulasikan Selesai</span>
+              <Bell className="w-4 h-4" aria-hidden="true" />
+              <span>Cek Notifikasi Status</span>
             </TactileButton>
           )}
         </div>
@@ -721,10 +888,13 @@ export function LiveTrackerScreen({
   const activeCount = items.filter((item) => !item.completed).length;
 
   return (
-    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col gap-4">
+    <main
+      ref={scrollRef}
+      className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col gap-4"
+    >
       <div className="flex flex-col gap-1 lg-enter lg-delay-0">
         <h2 className="text-[20px] font-extrabold text-[var(--text-primary)]">
-          Live tracker Pengajuan
+          Live Tracker Pengajuan
         </h2>
         <p className="text-[13px] text-[var(--text-secondary)]">
           Semua pengajuan surat &amp; administrasi ({activeCount} diproses · {items.length} total)
@@ -737,13 +907,7 @@ export function LiveTrackerScreen({
             key={item.id}
             type="button"
             reduceMotion={reduceMotion}
-            onClick={() => {
-              if (item.completed) {
-                onSelectId(item.id);
-              } else {
-                onPreviewNotification(item.id);
-              }
-            }}
+            onClick={() => onSelectId(item.id)}
             className={`w-full text-left lg-glass rounded-[20px] p-4 flex items-center justify-between gap-3 lg-enter lg-delay-${
               Math.min(idx + 1, 5)
             }`}
@@ -793,7 +957,7 @@ export function SettingScreen({
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   return (
-    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-5">
+    <main className="flex-1 min-h-0 w-full max-w-[560px] mx-auto overflow-y-auto lg-scroll-hidden px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-5">
       <div className="flex flex-col gap-4">
         <section className="lg-glass rounded-[22px] p-4 flex items-center gap-3.5 lg-enter lg-delay-0">
           <div className="w-14 h-14 rounded-2xl bg-[var(--brand-primary)] text-white dark:text-[#09120E] shrink-0 flex items-center justify-center font-extrabold text-[20px]">
@@ -831,22 +995,28 @@ export function SettingScreen({
             <span className="text-[14.5px] font-semibold text-[var(--text-primary)]">
               Notifikasi Push
             </span>
-            <button
+            <TactileButton
               type="button"
+              reduceMotion={reduceMotion}
               role="switch"
               aria-checked={pushEnabled}
               aria-label="Aktifkan Notifikasi Push"
               onClick={() => setPushEnabled((prev) => !prev)}
-              className={`w-12 h-7 rounded-full relative transition-colors flex items-center p-0.5 cursor-pointer ${
-                pushEnabled ? 'bg-[var(--brand-primary)]' : 'bg-black/20 dark:bg-white/20'
-              }`}
+              className="min-h-[44px] min-w-[52px] flex items-center justify-end"
             >
               <span
-                className={`w-6 h-6 rounded-full bg-white shadow-sm transition-transform ${
-                  pushEnabled ? 'translate-x-5' : 'translate-x-0'
+                className={`w-[52px] h-[32px] rounded-full relative transition-colors flex items-center p-0.5 ${
+                  pushEnabled ? 'bg-[var(--brand-primary)]' : 'bg-black/20 dark:bg-white/20'
                 }`}
-              />
-            </button>
+                aria-hidden="true"
+              >
+                <span
+                  className={`w-7 h-7 rounded-full bg-white shadow-sm transition-transform ${
+                    pushEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </span>
+            </TactileButton>
           </div>
 
           <TactileButton
@@ -867,7 +1037,6 @@ export function SettingScreen({
         {infoMsg && (
           <p
             role="status"
-            aria-live="polite"
             className="px-3.5 py-2.5 rounded-2xl lg-glass-recessed text-[12.5px] font-medium text-[var(--text-secondary)]"
           >
             {infoMsg}

@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { formatLiveClock } from '../utils/siaHelpers';
 
 /**
  * Self-contained UIN Sunan Kalijaga / SIA Academic Emblem
- * Clean geometric Islamic 8-point star (Rub el Hizb) + open book motif in adaptive emerald & gold.
+ * Official UIN Sunan Kalijaga Yogyakarta emblem asset.
  */
 export function UinSunanKalijagaEmblem({ className = 'w-12 h-12' }: { className?: string }) {
   return (
@@ -17,30 +18,35 @@ export function UinSunanKalijagaEmblem({ className = 'w-12 h-12' }: { className?
 }
 
 /**
- * Native-style iOS Status Bar with Dynamic Island
+ * Native-style iOS Status Bar with Dynamic Island (decorative mockup chrome)
  */
 export function IosStatusBar() {
+  const [timeText, setTimeText] = useState<string>(() => formatLiveClock());
+
+  useEffect(() => {
+    const updateClock = () => setTimeText(formatLiveClock());
+    const id = window.setInterval(updateClock, 15000);
+    return () => window.clearInterval(id);
+  }, []);
+
   return (
-    <header
-      className="pt-[max(0.65rem,env(safe-area-inset-top))] pb-2 px-6 flex items-center justify-between shrink-0 relative z-20 select-none"
-      aria-label="Status bar iOS"
+    <div
+      className="pt-2 pb-1 sm:pt-3 sm:pb-2 px-5 sm:px-6 flex items-center justify-between shrink-0 relative z-20 select-none"
+      aria-hidden="true"
     >
-      <span className="text-[14px] font-bold tracking-tight text-[var(--text-primary)] font-mono-num">
-        09:41
+      <span className="text-[13.5px] sm:text-[14px] font-bold tracking-tight text-[var(--text-primary)] font-mono-num">
+        {timeText}
       </span>
 
       {/* Dynamic Island Hardware Pill */}
-      <div
-        className="w-[104px] h-[28px] bg-[#0B0F0D] rounded-full shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.14),0_1px_4px_rgba(0,0,0,0.2)] flex items-center justify-end pr-2.5"
-        aria-hidden="true"
-      >
+      <div className="w-[96px] sm:w-[104px] h-[25px] sm:h-[28px] bg-[#0B0F0D] rounded-full shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.14),0_1px_4px_rgba(0,0,0,0.2)] flex items-center justify-end pr-2.5">
         <span className="w-2.5 h-2.5 rounded-full bg-[#16241D] ring-1 ring-white/10 flex items-center justify-center">
           <span className="w-1 h-1 rounded-full bg-[#245C45]/80" />
         </span>
       </div>
 
       {/* Signal, Wi-Fi, Battery Indicators */}
-      <div className="flex items-center gap-1.5 text-[var(--text-primary)]" aria-hidden="true">
+      <div className="flex items-center gap-1.5 text-[var(--text-primary)]">
         <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
           <rect x="1.5" y="7.5" width="2.2" height="3.5" rx="0.8" fill="currentColor" />
           <rect x="5" y="5.5" width="2.2" height="5.5" rx="0.8" fill="currentColor" />
@@ -58,7 +64,7 @@ export function IosStatusBar() {
           <path d="M21.5 4.2v3.6" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       </div>
-    </header>
+    </div>
   );
 }
 

@@ -122,7 +122,7 @@
     transition: background-color 0.4s var(--spring), color 0.35s ease;
   }
 
-  @media (max-width: 639px) {
+  @media (pointer: coarse), (max-width: 639px) {
     input,
     select,
     textarea {
@@ -141,87 +141,140 @@
    GPU-composited blur + specular rim highlight + adaptive hairline
    ========================================================================== */
 
-.lg-glass {
-  background: var(--lg-surface);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--lg-border);
-  border-top-color: var(--lg-border-top);
-  box-shadow: var(--lg-specular), var(--lg-shadow), 0 0 0 0.5px var(--lg-hairline);
-  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s var(--spring);
+@layer components {
+  .lg-glass {
+    background: var(--lg-surface);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--lg-border);
+    border-top-color: var(--lg-border-top);
+    box-shadow: var(--lg-specular), var(--lg-shadow), 0 0 0 0.5px var(--lg-hairline);
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s var(--spring);
+  }
+
+  .lg-glass[aria-pressed="true"] {
+    border-color: var(--brand-primary);
+    box-shadow: var(--lg-specular), var(--lg-shadow), 0 0 0 1.5px var(--brand-primary);
+  }
+
+  .lg-glass-elevated {
+    background: var(--lg-elevated);
+    backdrop-filter: blur(32px) saturate(195%);
+    -webkit-backdrop-filter: blur(32px) saturate(195%);
+    border: 1px solid var(--lg-border);
+    border-top-color: var(--lg-border-top);
+    box-shadow: var(--lg-specular), var(--lg-shadow-elevated), 0 0 0 0.5px var(--lg-hairline);
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s var(--spring);
+  }
+
+  .lg-glass-recessed {
+    background: var(--lg-recessed);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--lg-border);
+    box-shadow: inset 0 1px 2px rgba(16, 25, 21, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform 0.28s var(--spring), background-color 0.25s ease, border-color 0.25s ease,
+      box-shadow 0.28s var(--spring);
+  }
+
+  .lg-glass-recessed:focus-within {
+    background: var(--lg-recessed-focus);
+    border-color: var(--brand-primary);
+    box-shadow: var(--lg-focus-glow);
+    transform: scale(1.01);
+  }
+
+  .lg-glass-recessed[data-invalid="true"] {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+  }
+
+  .lg-glass-recessed[data-invalid="true"]:focus-within {
+    box-shadow: 0 0 0 3px var(--danger-border), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  /* Primary CTA Button with liquid specular sheen */
+  .lg-btn-primary {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #156B47 0%, #0B442C 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -8px rgba(15, 82, 54, 0.45);
+    transition: transform 0.26s var(--spring), box-shadow 0.26s var(--spring), opacity 0.2s ease;
+  }
+
+  .dark .lg-btn-primary {
+    background: linear-gradient(180deg, #0F6B45 0%, #0A5234 100%);
+    border-color: rgba(52, 211, 153, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 26px -6px rgba(16, 185, 129, 0.32);
+  }
+
+  .lg-btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.2) 50%, transparent 72%);
+    transform: translateX(-130%);
+    transition: transform 0.65s var(--spring);
+    pointer-events: none;
+  }
+
+  .lg-btn-primary:hover:not(:disabled)::after {
+    transform: translateX(130%);
+  }
+
+  /* Tactile iOS focus-visible accessibility ring */
+  .lg-focusable:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
-.lg-glass-elevated {
-  background: var(--lg-elevated);
-  backdrop-filter: blur(32px) saturate(195%);
-  -webkit-backdrop-filter: blur(32px) saturate(195%);
-  border: 1px solid var(--lg-border);
-  border-top-color: var(--lg-border-top);
-  box-shadow: var(--lg-specular), var(--lg-shadow-elevated), 0 0 0 0.5px var(--lg-hairline);
-  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s var(--spring);
+/* Hide scrollbars inside mobile shell & drawers while keeping scrollability */
+.lg-scroll-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.lg-glass-recessed {
-  background: var(--lg-recessed);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid var(--lg-border);
-  box-shadow: inset 0 1px 2px rgba(16, 25, 21, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.32);
-  transition: transform 0.28s var(--spring), background-color 0.25s ease, border-color 0.25s ease,
-    box-shadow 0.28s var(--spring);
+.lg-scroll-hidden::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
-.lg-glass-recessed:focus-within {
-  background: var(--lg-recessed-focus);
-  border-color: var(--brand-primary);
-  box-shadow: var(--lg-focus-glow);
-  transform: scale(1.01);
-}
+/* Short/landscape viewport adaptation for Login screen */
+@media (max-height: 700px) {
+  .lg-login-header {
+    margin-bottom: 0.45rem !important;
+    gap: 0.35rem !important;
+  }
 
-.lg-glass-recessed[data-invalid="true"] {
-  border-color: var(--danger);
-  background: var(--danger-bg);
-}
+  .lg-login-logo {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 14px !important;
+    padding: 4px !important;
+  }
 
-.lg-glass-recessed[data-invalid="true"]:focus-within {
-  box-shadow: 0 0 0 3px var(--danger-border), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
+  .lg-login-title {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+    max-width: none !important;
+  }
 
-/* Primary CTA Button with liquid specular sheen */
-.lg-btn-primary {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #156B47 0%, #0B442C 100%);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -8px rgba(15, 82, 54, 0.45);
-  transition: transform 0.26s var(--spring), box-shadow 0.26s var(--spring), opacity 0.2s ease;
-}
+  .lg-login-faculty {
+    display: none;
+  }
 
-.dark .lg-btn-primary {
-  background: linear-gradient(180deg, #148557 0%, #0D5E3C 100%);
-  border-color: rgba(52, 211, 153, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 26px -6px rgba(16, 185, 129, 0.32);
-}
+  .lg-login-card {
+    padding: 0.75rem 0.9rem !important;
+    border-radius: 20px !important;
+  }
 
-.lg-btn-primary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.2) 50%, transparent 72%);
-  transform: translateX(-130%);
-  transition: transform 0.65s var(--spring);
-  pointer-events: none;
-}
-
-.lg-btn-primary:hover:not(:disabled)::after {
-  transform: translateX(130%);
-}
-
-/* Tactile iOS focus-visible accessibility ring */
-.lg-focusable:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  .lg-login-card-inner {
+    gap: 0.45rem !important;
+  }
 }
 
 /* ==========================================================================
@@ -273,7 +326,7 @@
   will-change: transform;
 }
 
-/* Entrance cascade */
+/* Entrance cascade (backwards fill-mode so settled buttons keep interactive scale) */
 @keyframes lgCascadeIn {
   from {
     opacity: 0;
@@ -286,7 +339,7 @@
 }
 
 .lg-enter {
-  animation: lgCascadeIn 0.56s var(--spring) both;
+  animation: lgCascadeIn 0.56s var(--spring) backwards;
   will-change: transform, opacity;
 }
 
@@ -364,7 +417,7 @@
 }
 
 .lg-sheet-enter {
-  animation: sheetSlideUp 0.42s var(--spring) both;
+  animation: sheetSlideUp 0.42s var(--spring) backwards;
   will-change: transform, opacity;
 }
 
@@ -378,14 +431,43 @@
 }
 
 .lg-backdrop-enter {
-  animation: backdropFadeIn 0.28s ease both;
+  animation: backdropFadeIn 0.28s ease backwards;
+}
+
+/* ==========================================================================
+   Windows High Contrast / Forced Colors Mode Support
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  .lg-glass,
+  .lg-glass-elevated,
+  .lg-glass-recessed {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .lg-btn-primary {
+    background: Highlight !important;
+    color: HighlightText !important;
+    border: 1px solid ButtonText !important;
+    box-shadow: none !important;
+  }
+
+  .lg-focusable:focus-visible {
+    outline: 2px solid Highlight !important;
+  }
 }
 
 /* ==========================================================================
    Reduced Motion Support (OS preference + manual prototype toggle)
+   Keep .ios-spinner rotating as essential functional loading feedback
    ========================================================================== */
 
-.reduce-motion *,
+.reduce-motion *:not(.ios-spinner):not(.ios-spinner *),
 .reduce-motion *::before,
 .reduce-motion *::after {
   animation-duration: 0.01ms !important;
@@ -398,7 +480,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.ios-spinner):not(.ios-spinner *),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
